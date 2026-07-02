@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Energiepolitik-Radar · enerGUIDE</title>
+<style>
+  :root{
+    --paper:#F4F6F8; --card:#FFFFFF; --ink:#1A1B20; --ink-soft:#5A6270; --ink-faint:#8A9099;
+    --line:#E2E5EA; --line-soft:#EDEFF3;
+    --magenta:#E6007E; --lime:#AECA20; --lime-ink:#6F8412; --teal:#0E7C86; --amber:#E8820C; --blue:#2F6CBF; --plum:#7A2E5B;
+    --shadow:0 4px 20px rgba(20,22,30,.07); --shadow-lg:0 16px 50px rgba(20,22,30,.16);
+    --font:Arial,"Helvetica Neue",Helvetica,sans-serif; --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.5}
+  a{color:var(--teal)}
+  header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .head-in{max-width:1360px;margin:0 auto;padding:16px 26px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  .brand{font-size:20px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+  .brand b{color:var(--magenta)}
+  .brand-logo{height:44px;width:auto;display:block;flex:none}
+  .title-block{flex:1;min-width:200px}
+  .title-block h1{font-size:clamp(18px,2.2vw,24px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+  .title-block .sub{font-size:12.5px;color:var(--ink-soft);margin-top:2px}
+  .stand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .stand-box{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);text-align:right;line-height:1.5}
+  .stand-box b{color:var(--ink);font-size:13px}
+  .live{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;color:var(--lime-ink);font-weight:700}
+  .live .d{width:9px;height:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px rgba(174,202,32,.25);animation:pulse 2s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(174,202,32,.05)}}
+  @keyframes pulse2{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--c) 4%,transparent)}}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:var(--font);font-size:13px;font-weight:700;padding:9px 14px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.15s;white-space:nowrap}
+  .btn:hover{border-color:var(--magenta);color:var(--magenta)}
+  .btn.primary{background:var(--magenta);color:#fff;border-color:var(--magenta)}
+  .btn.primary:hover{background:#c60069;color:#fff}
+  .btn svg{width:15px;height:15px}
+  .protobar{background:#FCEDF4;border-bottom:1px solid #F5CFE1;color:#9c1560;font-size:12px;text-align:center;padding:6px 20px;font-weight:700}
+  .tabs{max-width:1360px;margin:0 auto;padding:16px 26px 0;display:flex;gap:6px;flex-wrap:wrap}
+  .tab{border:none;background:transparent;font-family:var(--font);font-size:14.5px;font-weight:800;color:var(--ink-faint);padding:10px 16px;border-radius:10px 10px 0 0;cursor:pointer;border-bottom:3px solid transparent;transition:.15s}
+  .tab:hover{color:var(--ink)}
+  .tab.on{color:var(--magenta);border-bottom-color:var(--magenta)}
+  .wrap{max-width:1360px;margin:0 auto;padding:18px 26px 60px}
+  .fristen{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 14px;margin-bottom:6px}
+  .frist{flex:none;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:9px 14px;min-width:150px;box-shadow:var(--shadow)}
+  .frist .dt{font-family:var(--mono);font-size:13px;font-weight:800;color:var(--c)}
+  .frist .lb{font-size:11.5px;color:var(--ink-soft);margin-top:2px;line-height:1.3}
+  .controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  .search{flex:1;min-width:220px;position:relative}
+  .search input{width:100%;padding:11px 14px 11px 40px;border:1px solid var(--line);border-radius:11px;font-family:var(--font);font-size:14px;background:var(--card)}
+  .search input:focus{outline:none;border-color:var(--magenta);box-shadow:0 0 0 3px rgba(230,0,126,.12)}
+  .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--ink-faint)}
+  .filterlabel{font-size:11px;font-family:var(--mono);color:var(--ink-faint);letter-spacing:.08em;margin:12px 2px 6px;text-transform:uppercase}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:var(--card);color:var(--ink-soft);font-size:13px;font-weight:700;padding:7px 13px;border-radius:999px;cursor:pointer;transition:.15s;font-family:var(--font)}
+  .chip:hover{border-color:var(--ink-faint)}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .chip.on.dom{background:var(--teal);border-color:var(--teal)}
+  .chip.on.art{background:var(--plum);border-color:var(--plum)}
+  .chip.on.lex{background:var(--blue);border-color:var(--blue)}
+  .countline{font-size:12.5px;color:var(--ink-soft);margin:14px 2px 16px;font-family:var(--mono)}
+  .legend{display:flex;gap:14px 18px;flex-wrap:wrap;font-size:11.5px;color:var(--ink-soft);margin-bottom:18px}
+  .legend span{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono)}
+  .legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .legend i.ring{background:#fff;border:2px solid var(--ink-faint);width:11px;height:11px;border-radius:50%}
+  .legend i.dotnow{background:var(--magenta);border-radius:50%}
+  .legend i.dotg{background:var(--lime);border-radius:50%}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px 20px 18px;cursor:pointer;transition:transform .16s,box-shadow .16s,border-color .16s;position:relative;overflow:hidden;display:flex;flex-direction:column}
+  .tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+  .tile:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:var(--c)}
+  .tile:focus-visible{outline:3px solid var(--magenta);outline-offset:2px}
+  .t-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+  .t-kuerzel{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+  .t-title{font-size:18px;font-weight:800;line-height:1.15;letter-spacing:-.01em;margin-top:3px}
+  .t-behoerde{font-size:12px;color:var(--ink-faint);margin-top:4px;font-family:var(--mono)}
+  .badge{font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;white-space:nowrap;color:#fff;background:var(--c);flex:none}
+  .arttag{position:absolute;top:0;right:0;font-family:var(--mono);font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#fff;padding:4px 9px;border-radius:0 0 0 10px}
+  .pipe{margin:6px 0 12px}
+  .pipe-track{display:flex;gap:4px}
+  .pipe-track .seg{height:6px;flex:1;border-radius:3px;background:var(--line)}
+  .pipe-track .seg.done{background:var(--c)}
+  .pipe-track .seg.cur{background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+  .pipe-lab{display:flex;justify-content:space-between;margin-top:7px;font-size:11px;color:var(--ink-faint);font-family:var(--mono)}
+  .pipe-lab b{color:var(--c)}
+  .t-richtung{font-size:12px;color:var(--ink-soft);font-style:italic;margin-bottom:8px;display:flex;gap:6px}
+  .t-richtung svg{width:14px;height:14px;flex:none;color:var(--c);margin-top:2px}
+  .t-euro{background:#F4F8E6;border:1px solid #dbe7ab;border-radius:10px;padding:9px 12px;margin-bottom:10px;font-size:12.5px;color:#4d5e10;display:flex;gap:7px}
+  .t-euro b{color:var(--lime-ink);font-family:var(--mono);font-size:14px}
+  .spotlight{background:#EAF5F6;border:1px solid #cbe6e8;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:13px}
+  .spotlight b{color:var(--teal);font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:3px}
+  .t-neu{font-size:14px;color:var(--ink);line-height:1.5;flex:1}
+  .t-meta{margin-top:14px;padding-top:13px;border-top:1px solid var(--line-soft);display:flex;flex-direction:column;gap:6px}
+  .t-meta .row{display:flex;justify-content:space-between;gap:12px;font-size:12.5px}
+  .t-meta .row span:first-child{color:var(--ink-faint);font-family:var(--mono)}
+  .t-meta .row span:last-child{color:var(--ink);font-weight:700;text-align:right}
+  .t-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .tag{font-size:11px;font-weight:700;color:var(--ink-soft);background:var(--line-soft);padding:3px 9px;border-radius:6px;font-family:var(--mono)}
+  .t-foot{margin-top:13px;font-size:12.5px;color:var(--teal);font-weight:700;display:flex;align-items:center;gap:6px}
+  .t-foot svg{width:14px;height:14px}
+  .empty{text-align:center;padding:70px 20px;color:var(--ink-faint)}
+  .tile.locked{cursor:default}
+  .tile.locked .lockwrap{filter:blur(5px);opacity:.5;pointer-events:none;user-select:none}
+  .lockbadge{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;z-index:5;text-align:center;padding:16px}
+  .lockbadge .pill{background:var(--ink);color:#fff;font-size:12.5px;font-weight:800;padding:9px 15px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;box-shadow:var(--shadow)}
+  .lockbadge .sub{font-size:11.5px;color:var(--ink-soft);font-weight:700;background:rgba(255,255,255,.9);padding:4px 11px;border-radius:8px}
+  .matrix-ctrl{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .mtable-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);background:var(--card)}
+  table.mtable{border-collapse:collapse;width:100%;min-width:820px}
+  table.mtable th,table.mtable td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line-soft);vertical-align:top;font-size:13px}
+  table.mtable thead th{position:sticky;top:0;background:var(--card);font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);z-index:2;border-bottom:2px solid var(--line)}
+  table.mtable tbody tr:hover{background:#FAFBFC;cursor:pointer}
+  table.mtable td.law{min-width:200px}
+  table.mtable td.law .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+  table.mtable td.law .n{font-weight:800;font-size:15px;margin-top:2px}
+  table.mtable td.law .b{font-size:11px;color:var(--ink-faint);margin-top:2px}
+  .mbadge{display:inline-block;margin-top:6px;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;color:#fff}
+  table.mtable td.cell{color:var(--ink);line-height:1.45}
+  .zp{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px 18px 26px;overflow-x:auto}
+  .zp-inner{min-width:880px}
+  .zp-head{display:flex;gap:12px;margin-bottom:10px}
+  .zp-head .sp{width:196px;flex:none}
+  .zp-head .ax{flex:1;position:relative;height:20px}
+  .zp-tick{position:absolute;top:0;transform:translateX(-50%);font-size:11px;font-family:var(--mono);color:var(--ink-faint)}
+  .zp-tick.first{transform:none}
+  .zp-heute-lab{position:absolute;top:0;transform:translateX(-50%);font-size:10px;font-family:var(--mono);color:var(--magenta);font-weight:700}
+  .zp-row{display:flex;align-items:center;gap:12px;margin-bottom:9px}
+  .zp-lab{width:196px;flex:none;cursor:pointer}
+  .zp-lab .n{font-weight:800;font-size:13.5px;line-height:1.1}
+  .zp-lab .k{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+  .zp-track{flex:1;position:relative;height:48px;border-radius:8px;background:repeating-linear-gradient(to right,transparent,transparent calc(100%/8 - 1px),var(--line-soft) calc(100%/8 - 1px),var(--line-soft) calc(100%/8))}
+  .zp-track::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:var(--line);transform:translateY(-50%)}
+  .zp-heute{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--magenta);opacity:.45;z-index:1}
+  .zp-dot{position:absolute;top:50%;width:13px;height:13px;border-radius:50%;transform:translate(-50%,-50%);background:#B9BFC9;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;z-index:3}
+  .zp-dot.now{background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent);animation:pulse2 2s infinite}
+  .zp-dot.future{background:#fff;border:2px solid var(--c)}
+  .zp-dot.gueltig{width:17px;height:17px;background:var(--lime);border-color:#fff;box-shadow:0 0 0 3px rgba(174,202,32,.45)}
+  .zp-tag{position:absolute;top:calc(50% + 13px);transform:translateX(-50%);font-size:10px;font-family:var(--mono);color:var(--ink-soft);white-space:nowrap;z-index:2;background:var(--card);padding:0 3px;border-radius:3px}
+  .zp-mode{display:flex;gap:8px;margin-bottom:14px}
+  .termliste{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:8px 6px}
+  .tl-year{font-family:var(--mono);font-size:12px;font-weight:800;color:var(--ink-faint);letter-spacing:.1em;padding:16px 16px 6px}
+  .tl-row{display:flex;align-items:center;gap:14px;padding:11px 16px;border-radius:10px;cursor:pointer;transition:.12s}
+  .tl-row:hover{background:#FAFBFC}
+  .tl-date{font-family:var(--mono);font-size:12.5px;font-weight:800;width:104px;flex:none;color:var(--ink)}
+  .tl-mk{width:13px;height:13px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);background:#B9BFC9}
+  .tl-mk.now{background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
+  .tl-mk.future{background:#fff;border:2px solid var(--c)}
+  .tl-mk.gueltig{background:var(--lime);box-shadow:0 0 0 3px rgba(174,202,32,.4)}
+  .tl-body{flex:1;min-width:0}
+  .tl-topic{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--c);font-weight:700}
+  .tl-label{font-size:14px;color:var(--ink);font-weight:600;margin-top:1px;line-height:1.3}
+  .tl-heute{display:flex;align-items:center;gap:12px;padding:10px 16px}
+  .tl-heute .tx{font-family:var(--mono);font-size:11px;font-weight:800;color:var(--magenta);white-space:nowrap}
+  .tl-heute .ln{flex:1;height:2px;background:var(--magenta);opacity:.4}
+  .overlay{position:fixed;inset:0;background:rgba(20,22,30,.5);backdrop-filter:blur(3px);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:4vh 20px;overflow:auto}
+  .overlay.on{display:flex}
+  .modal{background:var(--card);border-radius:20px;max-width:740px;width:100%;box-shadow:var(--shadow-lg);position:relative;animation:pop .25s;overflow:hidden}
+  @keyframes pop{from{opacity:0;transform:translateY(16px)}}
+  .m-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:#FBFBFC}
+  .m-nav .navbtn{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:8px 13px;font-family:var(--font);font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+  .m-nav .navbtn:hover{border-color:var(--magenta);color:var(--magenta)}
+  .m-nav .navbtn:disabled{opacity:.35;cursor:default;border-color:var(--line);color:var(--ink-faint)}
+  .m-nav .center{display:flex;align-items:center;gap:8px}
+  .m-nav .counter{font-family:var(--mono);font-size:12px;color:var(--ink-soft);min-width:52px;text-align:center;font-weight:700}
+  .m-nav .icobtn{width:36px;height:36px;justify-content:center;padding:0;font-size:16px}
+  .m-head{padding:22px 30px 18px;position:relative;border-bottom:1px solid var(--line)}
+  .m-kuerzel{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
+  .m-title{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:4px 0 6px;line-height:1.12}
+  .m-behoerde{font-size:13px;color:var(--ink-soft);font-family:var(--mono)}
+  .m-badge{display:inline-block;margin-top:14px;font-size:12px;font-weight:800;padding:6px 13px;border-radius:999px;color:#fff}
+  .m-body{padding:24px 30px 28px;max-height:calc(88vh - 120px);overflow:auto}
+  .m-body h3{font-size:11.5px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);font-weight:700;margin:22px 0 9px}
+  .m-body h3:first-child{margin-top:0}
+  .m-body p{font-size:15px;line-height:1.6;color:var(--ink)}
+  .m-richtung{background:#FCEDF4;border-radius:11px;padding:13px 15px;font-size:14px;color:#7a0a49;line-height:1.5}
+  .m-euro{background:#F4F8E6;border:1px solid #dbe7ab;border-radius:11px;padding:14px 16px;font-size:14.5px;color:#41500e;line-height:1.5;font-weight:700}
+  .m-pipe-full{display:flex;flex-direction:column;gap:8px}
+  .m-stage{display:flex;align-items:center;gap:12px;font-size:14px}
+  .m-stage .marker{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:800;border:2px solid var(--line);color:var(--ink-faint);background:var(--card)}
+  .m-stage.done .marker,.m-stage.cur .marker{background:var(--c);border-color:var(--c);color:#fff}
+  .m-stage.cur .marker{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 20%,transparent)}
+  .m-stage.done span,.m-stage.cur span{color:var(--ink);font-weight:700}
+  .m-stage span{color:var(--ink-faint)}
+  .chronik{padding-left:2px}
+  .chronik .ev{display:flex;gap:14px;padding-bottom:15px;position:relative}
+  .chronik .ev:not(:last-child)::before{content:"";position:absolute;left:6px;top:15px;bottom:-1px;width:2px;background:var(--line)}
+  .chronik .ev.done:not(:last-child)::before{background:var(--c)}
+  .chronik .mk{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:#fff;flex:none;margin-top:2px;z-index:1}
+  .chronik .ev.done .mk{background:var(--c);border-color:var(--c)}
+  .chronik .ev.now .mk{background:var(--c);border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 20%,transparent)}
+  .chronik .ev.future .mk{border-style:dashed;border-color:var(--c)}
+  .chronik .ev.gueltig .mk{background:var(--lime);border-color:var(--lime);box-shadow:0 0 0 3px rgba(174,202,32,.35)}
+  .chronik .txt{flex:1}
+  .chronik .dt{font-family:var(--mono);font-size:12px;font-weight:800;color:var(--ink)}
+  .chronik .ev.future .dt{color:var(--ink-soft)}
+  .chronik .lb{font-size:13.5px;color:var(--ink);line-height:1.35;margin-top:1px}
+  .chronik .ev.future .lb{color:var(--ink-soft)}
+  .chronik .now-pill{display:inline-block;margin-left:7px;font-family:var(--font);font-size:10px;font-weight:800;color:#fff;padding:2px 7px;border-radius:999px;vertical-align:middle}
+  .quad{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .qcell{background:var(--line-soft);border-radius:11px;padding:12px 14px}
+  .qcell .k{font-size:11px;font-family:var(--mono);color:var(--ink-faint);letter-spacing:.04em;margin-bottom:5px;display:flex;align-items:center;gap:6px}
+  .qcell .k i{width:8px;height:8px;border-radius:2px;background:var(--teal)}
+  .qcell .v{font-size:13.5px;color:var(--ink);line-height:1.45}
+  .parachips{display:flex;gap:8px;flex-wrap:wrap}
+  .parachip{font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--blue);background:#EAF1FB;border:1px solid #cddffa;padding:6px 11px;border-radius:8px;cursor:pointer;transition:.15s}
+  .parachip:hover{background:var(--blue);color:#fff}
+  .m-src{display:flex;flex-direction:column;gap:8px}
+  .m-src a{display:flex;align-items:center;gap:9px;padding:11px 14px;background:var(--line-soft);border-radius:10px;text-decoration:none;color:var(--ink);font-size:14px;font-weight:700;transition:.15s}
+  .m-src a:hover{background:#EAF5F6;color:var(--teal)}
+  .m-src a svg{width:15px;height:15px;flex:none;color:var(--teal)}
+  .m-src a .u{display:block;font-family:var(--mono);font-size:11px;font-weight:400;color:var(--ink-faint);margin-top:2px;word-break:break-all}
+  .m-note{margin-top:22px;font-size:12px;color:var(--ink-faint);font-style:italic;line-height:1.5;border-top:1px solid var(--line-soft);padding-top:16px}
+  .relprojs{display:flex;flex-direction:column;gap:8px}
+  .relproj{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--line-soft);border-radius:10px;cursor:pointer;transition:.15s;font-size:14px;font-weight:700}
+  .relproj:hover{background:#FCEDF4;color:var(--magenta)}
+  .relproj .rk{width:10px;height:10px;border-radius:3px;flex:none}
+  .lex-section-h{font-size:13px;font-weight:800;color:var(--ink);margin:22px 2px 12px;display:flex;align-items:center;gap:9px}
+  .lex-section-h:first-child{margin-top:0}
+  .lex-section-h .pillk{font-family:var(--mono);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;padding:3px 9px;border-radius:999px}
+  .lexcard-k{position:absolute;top:14px;right:16px;font-family:var(--mono);font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:5px}
+  .present{position:fixed;inset:0;background:var(--paper);z-index:300;display:none;flex-direction:column}
+  .present.on{display:flex}
+  .pr-head{display:flex;justify-content:space-between;align-items:center;padding:18px 40px;border-bottom:1px solid var(--line);background:var(--card)}
+  .pr-brand{font-weight:800;font-size:18px}.pr-brand b{color:var(--magenta)}
+  .pr-stage{flex:1;overflow:auto;padding:min(5vh,44px) clamp(24px,7vw,100px)}
+  .pr-kuerzel{font-family:var(--mono);font-size:14px;letter-spacing:.2em;text-transform:uppercase;font-weight:700}
+  .pr-title{font-size:clamp(28px,5vw,54px);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:8px 0 12px}
+  .pr-badge{display:inline-block;font-size:15px;font-weight:800;padding:8px 16px;border-radius:999px;color:#fff}
+  .pr-richtung{font-size:clamp(15px,1.9vw,21px);color:var(--ink-soft);font-style:italic;margin:18px 0;max-width:72ch;line-height:1.4}
+  .pr-euro{font-size:clamp(15px,1.7vw,20px);color:#41500e;background:#F4F8E6;border:1px solid #dbe7ab;border-radius:12px;padding:14px 18px;max-width:80ch;line-height:1.45;margin-bottom:24px;font-weight:700}
+  .pr-cols{display:grid;grid-template-columns:1fr 1fr;gap:26px;max-width:1150px}
+  .pr-col h4{font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--c);margin-bottom:12px;border-bottom:2px solid var(--c);padding-bottom:6px}
+  .pr-row{display:flex;gap:12px;margin-bottom:10px;font-size:clamp(13px,1.4vw,16px)}
+  .pr-row .lab{flex:none;width:128px;font-weight:800;color:var(--ink)}
+  .pr-row .val{color:var(--ink-soft);line-height:1.4}
+  .pr-foot{display:flex;justify-content:space-between;align-items:center;padding:14px 40px;border-top:1px solid var(--line);background:var(--card);gap:16px}
+  .pr-nav{display:flex;align-items:center;gap:14px}
+  .pr-btn{width:44px;height:44px;border-radius:50%;border:none;background:var(--ink);color:#fff;font-size:18px;cursor:pointer;display:grid;place-items:center}
+  .pr-btn:hover{background:var(--magenta)}
+  .pr-btn:disabled{opacity:.3;background:var(--ink-soft);cursor:default}
+  .pr-counter{font-family:var(--mono);font-weight:700;font-size:14px;min-width:64px;text-align:center}
+  .pr-dots{display:flex;gap:6px;flex-wrap:wrap}
+  .pr-dot{width:9px;height:9px;border-radius:50%;background:var(--line);cursor:pointer}
+  .pr-dot.on{background:var(--magenta)}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:13px 22px;border-radius:12px;font-size:13.5px;font-weight:700;box-shadow:var(--shadow-lg);z-index:400;opacity:0;transition:.3s;max-width:90vw;text-align:center}
+  .toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+  footer{max-width:1360px;margin:0 auto;padding:8px 26px 40px;font-size:12px;color:var(--ink-faint);line-height:1.6}
+  @media (max-width:640px){
+    .head-in{padding:12px 16px}.wrap{padding:16px 14px 50px}.tabs{padding:12px 14px 0}
+    .grid{grid-template-columns:1fr}.quad{grid-template-columns:1fr}.pr-cols{grid-template-columns:1fr}
+    .pr-head,.pr-foot,.pr-stage{padding-left:20px;padding-right:20px}.m-body{max-height:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="protobar">DEMO-VERSION · Beispielstand eingefroren — der tagesaktuelle Stand &amp; die laufende Pflege sind der Vollversion vorbehalten. <a href="mailto:detlef.kranke@energuide.de?subject=Energiepolitik-Radar%20%E2%80%93%20Vollversion%20anfragen" style="color:#9c1560;font-weight:800;text-decoration:underline">Aktuellen Stand anfragen &rsaquo;</a></div>
+
+<header>
+  <div class="head-in">
+    <img class="brand-logo" src="data:image/jpeg;base64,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" alt="enerGUIDE">
+    <div class="title-block">
+      <h1>Energiepolitik-Radar</h1>
+      <div class="sub">Gesetze · Entwürfe · Festlegungen · Rechtsprechung — Status, Zeitplan, Richtung & wirtschaftliche Folgen für PV · Ladeinfrastruktur · Speicher · Netze</div>
+    </div>
+    <div class="stand">
+      <div class="stand-box"><div class="live"><span class="d"></span>DEMO-STAND</div><div><b id="standDate">–</b></div><div id="loadedAt">geladen –</div></div>
+      <a class="btn primary" href="mailto:detlef.kranke@energuide.de?subject=Energiepolitik-Radar%20%E2%80%93%20Vollversion%20anfragen" style="text-decoration:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Aktuellen Stand anfragen</a>
+      <button class="btn" id="presentBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Präsentation</button>
+      <button class="btn" id="refreshBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>Aktualisieren</button>
+    </div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-v="kacheln">Übersicht</button>
+    <button class="tab" data-v="zeitplan">Zeitplan</button>
+    <button class="tab" data-v="matrix">Wirkungs-Matrix</button>
+    <button class="tab" data-v="lexikon">Paragraphen-Lexikon</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="fristen" id="fristen"></div>
+  <div class="controls">
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="text" id="search" placeholder="Suchen: Thema, Inhalt, Paragraf, Urteil (z. B. §42c, Kundenanlage, Energy Sharing, §19) …"></div>
+  </div>
+  <div id="filterArea">
+    <div class="filterlabel">Art</div><div class="chips" id="artChips"></div>
+    <div class="filterlabel">Status</div><div class="chips" id="statusChips"></div>
+    <div class="filterlabel" id="domLabel">Was bedeutet das für …</div><div class="chips" id="domChips"></div>
+  </div>
+  <div id="lexFilter" style="display:none">
+    <div class="filterlabel">Kategorie</div><div class="chips" id="lexChips"></div>
+  </div>
+  <div class="countline" id="count">–</div>
+  <div class="legend" id="legend"></div>
+  <div class="legend" id="zpLegend" style="display:none"></div>
+
+  <div id="view-kacheln"><div class="grid" id="grid"></div><div class="empty" id="empty" style="display:none">Keine Treffer für die aktuelle Auswahl.</div></div>
+  <div id="view-zeitplan" style="display:none">
+    <div class="zp-mode"><button class="chip on" id="zpAchse">Zeitachse</button><button class="chip" id="zpListe">Terminliste (chronologisch)</button></div>
+    <div id="zpAxisWrap" class="zp"><div class="zp-inner" id="zpInner"></div></div>
+    <div id="zpListWrap" style="display:none"></div>
+  </div>
+  <div id="view-matrix" style="display:none">
+    <div class="matrix-ctrl"><button class="chip on" id="mByDom">Nach Bereich</button><button class="chip" id="mBySeg">Nach Kundensegment</button></div>
+    <div class="mtable-wrap"><table class="mtable" id="mtable"></table></div>
+  </div>
+  <div id="view-lexikon" style="display:none"><div id="lexBody"></div><div class="empty" id="lexEmpty" style="display:none">Kein Paragraf gefunden.</div></div>
+</div>
+
+<footer id="foot"></footer>
+<div class="overlay" id="overlay"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="present" id="present">
+  <div class="pr-head"><div class="pr-brand"><b>ener</b>GUIDE · Energiepolitik</div><button class="btn" id="prClose">Schließen ✕</button></div>
+  <div class="pr-stage" id="prStage"></div>
+  <div class="pr-foot"><div class="pr-dots" id="prDots"></div><div class="pr-nav"><button class="pr-btn" id="prPrev">‹</button><span class="pr-counter" id="prCounter"></span><button class="pr-btn" id="prNext">›</button></div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* Energiepolitik-Radar — fertige, eigenständige Datei mit Beispieldaten (illustrativ). Quellen: ausschließlich amtlich. */
+const STATUS={
+  entwurf:{label:"Entwurf",color:"#5A6270"}, verfahren:{label:"Im Verfahren",color:"#E8820C"},
+  konsultation:{label:"Konsultation",color:"#0E7C86"}, beschlossen:{label:"Beschlossen",color:"#6F8412"},
+  inkraft:{label:"In Kraft",color:"#E6007E"}, urteil:{label:"Urteil",color:"#7A2E5B"}
+};
+const ARTEN={gesetz:"Gesetz",festlegung:"Festlegung",urteil:"Urteil"};
+const ART_COLOR={gesetz:"#5A6270",festlegung:"#0E7C86",urteil:"#7A2E5B"};
+const GESETZ_STAGES=["Referenten-\nentwurf","Kabinett","Bundestag","Bundesrat","Verkündung","In Kraft"];
+const FEST_STAGES=["Verfahren\neröffnet","Zwischen-\nstand","Konsultation","Finale\nFestlegung","In Kraft"];
+const URTEIL_STAGES=["Vorlage /\nVerfahren","Urteil\nergangen","Folgen /\nUmsetzung"];
+const DOMS=[["pv","PV-Anlagen"],["lade","Ladeinfrastruktur"],["speicher","Speicher"],["netze","Netze"]];
+const SEGS=[["privat","Privat"],["kleinGewerbe","Kleines Gewerbe"],["großGewerbe","Großes Gewerbe"],["industrie","Industrie"]];
+const KAT_COLOR={"c-mag":"#E6007E","c-teal":"#0E7C86","c-lime":"#6F8412","c-amber":"#E8820C","c-blue":"#2F6CBF","c-plum":"#7A2E5B"};
+const AX_START=2024, AX_END=2032;
+const DEMO=true;
+const DEMO_LOCK=["energysharing","eeg2027"];
+const LOCK_BADGE='<div class=\"lockbadge\"><span class=\"pill\"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\"/><path d=\"M7 11V7a5 5 0 0110 0v4\"/></svg>Im Abo enthalten</span><span class=\"sub\">Aktueller Stand nur in der Vollversion</span></div>';
+
+const items=[
+ {id:"eeg2027",art:"gesetz",kuerzel:"EEG-Novelle",title:"EEG 2027",kat:"c-mag",behoerde:"BMWK · Referentenentwurf",stages:GESETZ_STAGES,cur:0,status:"entwurf",statusText:"Referentenentwurf in Abstimmung",
+  richtung:"Fokus weg von kleinen Dachanlagen hin zu Freiflächen; Marktrisiken und Vermarktung wandern zu den Betreibern.",
+  wirtschaft:"Ohne Speicher & hohen Eigenverbrauch kippt die Rendite kleiner Dachanlagen; Großanlagen verlieren Übergewinne per Clawback.",
+  neu:"Wegfall der Einspeisevergütung für neue Dachanlagen bis 25 kW, zweiseitige Differenzverträge (Clawback) ab 100 kW, Direktvermarktungspflicht ab 25 kW, Wirkleistungsdeckel 50 %.",
+  letzte:"29.05.2026",meilenstein:"Kabinettsbefassung erwartet",inkraft:"geplant 01.01.2027",
+  auswirkungen:{pv:"Dachanlagen <25 kW ohne feste Vergütung — Wirtschaftlichkeit nur mit hohem Eigenverbrauch.",lade:"Sektorkopplung attraktiver: eigener Solarstrom fürs Laden statt Einspeisung.",speicher:"Speicher faktisch nötig, um Eigenverbrauch zu heben und negative Preise abzufedern.",netze:"50-%-Deckel entlastet Netze pauschal, unabhängig vom lokalen Netzzustand."},
+  finanzen:{privat:"Kleine Dachanlage rechnet sich nur mit Speicher & >50 % Eigenverbrauch.",kleinGewerbe:"Direktvermarktungskosten drücken die Rendite kleiner Anlagen spürbar.",großGewerbe:"CfD/Clawback ab 100 kW schöpft Übergewinne bei hohen Marktpreisen ab.",industrie:"Großanlagen ab 750 kWp nur über Ausschreibung — höheres Planungsrisiko."},
+  chronik:[{d:"2025-09",disp:"Sep 2025",label:"Eckpunkte / Ankündigung",state:"done"},{d:"2026-03",disp:"Mär 2026",label:"Referentenentwurf (erste Fassung)",state:"done"},{d:"2026-05",disp:"29.05.2026",label:"Überarbeiteter Entwurfsstand",state:"now"},{d:"2026-09",disp:"H2 2026",label:"Kabinettsbefassung (erwartet)",state:"future"},{d:"2026-11",disp:"Ende 2026",label:"Bundestag & Bundesrat (erwartet)",state:"future"},{d:"2027-01",disp:"01.01.2027",label:"Geplantes Inkrafttreten",state:"future",gueltig:true}],
+  paras:["marktpraemie","anzulegenderwert","p9eeg"],tags:["PV","Direktvermarktung","Vergütung"],
+  quellen:[{label:"gesetze-im-internet · EEG (geltende Fassung)",url:"https://www.gesetze-im-internet.de/eeg_2023/"},{label:"Bundestag DIP · Gesetzgebungsverfahren",url:"https://dip.bundestag.de/"}]},
+
+ {id:"netzpaket",art:"gesetz",kuerzel:"EnWG / EEG",title:"Netzpaket",kat:"c-teal",behoerde:"BMWK · inoffizieller Entwurf",stages:GESETZ_STAGES,cur:0,status:"entwurf",statusText:"Inoffizieller Entwurf",
+  richtung:"Statt Netzausbau: Anschlussrecht wird eingeschränkt und Kosten stärker auf Betreiber verlagert.",
+  wirtschaft:"Anschluss- und Abregelungsrisiken verteuern Projekte und erschweren die Finanzierung — v. a. an schwachen Netzpunkten.",
+  neu:"Kapazitätslimitierte Netzgebiete statt sofortigem Ausbau, Baukostenzuschuss (BKZ), Redispatch ohne Entschädigung, nachträgliche Leistungskürzung ungenutzter Anschlüsse.",
+  letzte:"17.04.2026",meilenstein:"Offizieller Referentenentwurf ausstehend",inkraft:"offen",
+  auswirkungen:{pv:"Netzanschluss und Erlöse werden unsicherer; „bedingte Anschlüsse“ ohne Entschädigung.",lade:"Anschluss großer Ladeparks kann teurer/verzögert werden (BKZ).",speicher:"Kein Vorrang für netzdienliche Speicher; Engpassgebiete bremsen den Zubau.",netze:"Weniger Druck auf vorausschauenden Netzausbau; Engpass wird zum Dauerzustand."},
+  finanzen:{privat:"Höhere Hausanschlusskosten durch BKZ möglich.",kleinGewerbe:"Investitionsplanung erschwert durch unsichere Anschlusszusagen.",großGewerbe:"Erlösausfälle 10–20 % durch entschädigungsfreie Abregelung denkbar.",industrie:"BKZ und Redispatch-Risiko verteuern große Anschlussprojekte deutlich."},
+  chronik:[{d:"2026-04",disp:"17.04.2026",label:"Inoffizieller Entwurf bekannt",state:"now"},{d:"2026-09",disp:"H2 2026",label:"Offizieller Referentenentwurf (erwartet)",state:"future"},{d:"2027-01",disp:"danach",label:"Parlamentarisches Verfahren",state:"future"},{d:null,disp:"offen",label:"Inkrafttreten offen",state:"future",gueltig:true}],
+  paras:["bkz","redispatch"],tags:["Netzanschluss","Redispatch","BKZ"],
+  quellen:[{label:"gesetze-im-internet · EnWG (geltende Fassung)",url:"https://www.gesetze-im-internet.de/enwg_2005/"},{label:"Bundestag DIP · Gesetzgebungsverfahren",url:"https://dip.bundestag.de/"}]},
+
+ {id:"stromvkg",art:"gesetz",kuerzel:"Kapazitätsmarkt",title:"StromVKG",kat:"c-lime",behoerde:"BMWK · offizieller Entwurf",stages:GESETZ_STAGES,cur:0,status:"entwurf",statusText:"Offizieller Entwurf",
+  richtung:"Absicherung der Dunkelflaute wird fossil gedacht — Gaskraftwerke bevorzugt, Batterien ausgeschlossen.",
+  wirtschaft:"Fördergelder fließen an fossile Gaskraftwerke; Großbatterien verlieren im Kapazitätsmarkt ihren Business-Case.",
+  neu:"Markt für gesicherte Leistung. Förderung für Anlagen ≤550 g CO₂/kWh mit ≥10 h Dauerleistung; H₂-Umrüstung erst 2046.",
+  letzte:"12.05.2026",meilenstein:"Parlamentarisches Verfahren",inkraft:"offen",
+  auswirkungen:{pv:"Keine direkte Förderung; verschärft indirekt die Konkurrenz um Systemrollen.",lade:"Kaum direkter Bezug.",speicher:"Batteriespeicher durch 10-h-Kriterium faktisch von der Förderung ausgeschlossen.",netze:"Gesicherte Leistung soll Netzstabilität stützen — jedoch fossil statt flexibel."},
+  finanzen:{privat:"Kein direkter Effekt.",kleinGewerbe:"Kein direkter Effekt.",großGewerbe:"Großbatterie-Projekte verlieren Fördervorteil gegenüber Gaskraftwerken.",industrie:"Milliardensubventionen fließen an Gaskraftwerke, nicht an flexible Speicher."},
+  chronik:[{d:"2026-01",disp:"Anf. 2026",label:"Eckpunkte Kraftwerksstrategie",state:"done"},{d:"2026-05",disp:"12.05.2026",label:"Offizieller Entwurf",state:"now"},{d:"2026-10",disp:"H2 2026",label:"Parlamentarisches Verfahren",state:"future"},{d:"2046-01",disp:"2046",label:"H₂-Umrüstungspflicht",state:"future"}],
+  paras:["kapazitaetspreis"],tags:["Speicher","Gaskraftwerke","Kapazität"],
+  quellen:[{label:"Bundestag DIP · Gesetzgebungsverfahren",url:"https://dip.bundestag.de/"}]},
+
+ {id:"gmodg",art:"gesetz",kuerzel:"Gebäude / Heizung",title:"GEG · GmodG",kat:"c-amber",behoerde:"BMWSB/BMWK · Regierungsentwurf",stages:GESETZ_STAGES,cur:2,status:"verfahren",statusText:"Im parlamentarischen Verfahren",
+  richtung:"„Freie Heizungswahl“: fossile Heizungen bleiben erlaubt, Wärmewende über Bio-Brennstoffe statt Pflicht.",
+  wirtschaft:"Neue fossile Heizungen drohen zur Kostenfalle zu werden (CO₂-Preis); Bio-Brennstoffe sind teuer und knapp.",
+  neu:"Ausstiegsdatum gestrichen, 65-%-EE-Pflicht entfällt, Bio-Brennstoff-Treppe (10 % ab 2029 → 30 % 2035 → 60 % 2040), Solarthermie bis 15 % anrechenbar.",
+  letzte:"12.05.2026",meilenstein:"Lesungen im Bundestag",inkraft:"offen",
+  auswirkungen:{pv:"PV-Wärme-Kopplung (Wärmepumpe + PV) verliert regulatorischen Rückenwind.",lade:"Kaum direkter Bezug.",speicher:"Wärmespeicher/Power-to-Heat weniger getrieben.",netze:"Weniger Elektrifizierung der Wärme dämpft kurzfristig Netzlast, verzögert aber den Umbau."},
+  finanzen:{privat:"Kostenfalle: neue fossile Heizung riskiert stark steigende Betriebskosten (CO₂-Preis).",kleinGewerbe:"Planungsunsicherheit beim Heizungstausch; Bio-Brennstoffe teuer.",großGewerbe:"Höhere Wärmekosten bei Bio-Brennstoff-Pflicht.",industrie:"Prozesswärme kaum adressiert; separate Dekarbonisierungspfade nötig."},
+  chronik:[{d:"2025-06",disp:"2025",label:"Koalition: „freie Heizungswahl“",state:"done"},{d:"2026-05",disp:"12.05.2026",label:"Regierungsentwurf",state:"now"},{d:"2026-10",disp:"H2 2026",label:"Lesungen im Bundestag",state:"future"},{d:"2029-01",disp:"ab 2029",label:"Bio-Brennstoff-Treppe: 10 %",state:"future",gueltig:true},{d:"2035-01",disp:"2035",label:"Bio-Treppe: 30 %",state:"future"},{d:"2040-01",disp:"2040",label:"Bio-Treppe: 60 %",state:"future"}],
+  paras:[],tags:["Wärme","Heizung","Bio-Brennstoffe"],
+  quellen:[{label:"gesetze-im-internet · GEG (Gebäudeenergiegesetz)",url:"https://www.gesetze-im-internet.de/geg/"},{label:"Bundestag DIP · Gesetzgebungsverfahren",url:"https://dip.bundestag.de/"}]},
+
+ {id:"agnes",art:"festlegung",kuerzel:"Netzentgeltreform",title:"AgNes",kat:"c-blue",behoerde:"Bundesnetzagentur · GBK-25-01-1#3",stages:FEST_STAGES,cur:1,status:"konsultation",statusText:"Zwischenstand vorgelegt – Konsultation folgt",
+  richtung:"Netzkosten nach Verursacherprinzip verteilen, Flexibilität belohnen, Netzausbau dämpfen — künftig zahlen auch Erzeuger und Speicher.",
+  wirtschaft:"Erstmals zahlen Erzeuger >30 kW und neue Speicher Netzentgelt (4–7 €/kW/a ab 2029); Prosumer +<100 €/a — Flexibilität wird zum Renditehebel.",
+  neu:"Löst die StromNEV zum 31.12.2028 ab, gilt ab 01.01.2029. Erzeuger >30 kW und neue Speicher zahlen einen Kapazitätspreis (zunächst 4–7 €/kW/a) — mit Vertrauensschutz. Prosumer erhalten höheren Grundpreis (<100 €/a). Dynamische Netzentgelte frühestens 2030.",
+  letzte:"27.05.2026",meilenstein:"Förmliche Konsultation (Sommer 2026), finale Festlegung Ende 2026",inkraft:"01.01.2029",
+  auswirkungen:{pv:"Erzeuger >30 kW zahlen ab 2029 Kapazitätspreis; Steckersolar & Prosumer (NS ≤30 kW) bleiben frei.",lade:"Dynamische Netzentgelte als Chance: Laden zu netzgünstigen Zeiten wird belohnt.",speicher:"Neue Speicher zahlen Kapazitätspreis; Bestand & FID bis 04.08.2029 unter Vertrauensschutz.",netze:"Kostenwahrheit und Flexibilitätsanreize sollen Engpass- und Ausbaukosten senken."},
+  finanzen:{privat:"Prosumer mit PV/Speicher: höherer Grundpreis, i. d. R. <100 €/a mehr.",kleinGewerbe:"Grundpreise steigen tendenziell; Lastverschiebung kann Kosten senken.",großGewerbe:"Neuer Kapazitätspreis 4–7 €/kW/a für Erzeuger >30 kW ab 2029.",industrie:"§19-Sonderentgelte werden neu geregelt (Bandlast bis 2031 verlängert); dynamische Entgelte ab 2030."},
+  chronik:[{d:"2025-05",disp:"Mai 2025",label:"Verfahren eröffnet (GBK-25-01-1#3)",state:"done"},{d:"2026-01",disp:"Jan 2026",label:"Erste Überlegungen (Speicherentgelte)",state:"done"},{d:"2026-05",disp:"27.05.2026",label:"Zwischenstand / Gesamtkonzept",state:"now"},{d:"2026-08",disp:"Sommer 2026",label:"Förmliche Konsultation",state:"future"},{d:"2026-12",disp:"Ende 2026",label:"Finale Rahmenfestlegung",state:"future"},{d:"2028-12",disp:"31.12.2028",label:"StromNEV läuft aus",state:"future"},{d:"2029-01",disp:"01.01.2029",label:"In Kraft",state:"future",gueltig:true},{d:"2030-01",disp:"ab 2030",label:"Dynamische Netzentgelte (Speicher)",state:"future"}],
+  paras:["p19","p14a","p118","kapazitaetspreis"],tags:["§19","Netzentgelte","Speicher","Prosumer"],
+  quellen:[{label:"Bundesnetzagentur · Pressemitteilung AgNes (27.05.2026)",url:"https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2026/20260527_Agnes.html"}]},
+
+ {id:"p19proj",art:"festlegung",kuerzel:"Industrie-Sonderentgelte",title:"§19 StromNEV",kat:"c-blue",behoerde:"Bundesnetzagentur · Teil der AgNes-Festlegung",stages:FEST_STAGES,cur:1,status:"konsultation",statusText:"Übergangsregeln im AgNes-Verfahren",
+  richtung:"Bestehende Industrie-Rabatte werden in die neue Systematik überführt und schrittweise angepasst.",
+  wirtschaft:"Bandlast-Rabatt bis 2031 gesichert; ab 2027 neue Industrie-Regeln — §19-Optimierung frühzeitig neu bewerten.",
+  neu:"Bandlast (§19 Abs. 2 Satz 2) für Bestandskunden bis 31.12.2031 verlängert; atypische Netznutzung (Satz 1) übergangsweise erhalten; Neuregelung für die Industrie Anfang 2027.",
+  letzte:"27.05.2026",meilenstein:"Entscheidung Industrie-Ausgestaltung Anfang 2027",inkraft:"gestaffelt ab 2029",
+  auswirkungen:{pv:"Mittelbar: Standort-Wirtschaftlichkeit von Industrie-PV hängt an den Netzentgelten.",lade:"Depot-/Flottenladen kann von atypischer Netznutzung profitieren.",speicher:"Speicher kann Benutzungsstunden/Lastprofil optimieren und §19-Rabatte sichern.",netze:"Lenkungswirkung der Sonderentgelte wird an die Netzsituation gekoppelt."},
+  finanzen:{privat:"Nicht relevant.",kleinGewerbe:"Selten anwendbar (Schwellen zu hoch).",großGewerbe:"Atypische Netznutzung (HLZF) weiter nutzbar — Optimierungspotenzial.",industrie:"Bandlast-Rabatt bis 2031 gesichert; ab 2027 neue Regeln — frühzeitig prüfen."},
+  chronik:[{d:"2026-05",disp:"27.05.2026",label:"Übergangsregeln im Zwischenstand",state:"now"},{d:"2027-01",disp:"Anf. 2027",label:"Entscheidung Industrie-Ausgestaltung",state:"future"},{d:"2029-01",disp:"2029",label:"Start neue Systematik",state:"future",gueltig:true},{d:"2031-12",disp:"31.12.2031",label:"Bandlast-Bestandsschutz endet",state:"future"}],
+  paras:["p19"],tags:["§19","Bandlast","atypische Nutzung","Industrie"],
+  quellen:[{label:"gesetze-im-internet · StromNEV",url:"https://www.gesetze-im-internet.de/stromnev/"},{label:"Bundesnetzagentur · Pressemitteilung AgNes (27.05.2026)",url:"https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2026/20260527_Agnes.html"}]},
+
+ {id:"speicher118",art:"festlegung",kuerzel:"Speicher / §118 EnWG",title:"Netzentgeltbefreiung Speicher",kat:"c-lime",behoerde:"Bundesnetzagentur / EnWG",stages:FEST_STAGES,cur:1,status:"konsultation",statusText:"Vertrauensschutz im AgNes-Zwischenstand bestätigt",
+  richtung:"Bestehende Befreiung bleibt geschützt; für neue Speicher kommt ein moderates Entgelt.",
+  wirtschaft:"Das Stichtags-Timing (FID vor Inkrafttreten, IBN bis 04.08.2029) entscheidet über 20 Jahre Netzentgeltbefreiung.",
+  neu:"20-jährige Netzentgeltbefreiung nach §118 Abs. 6 EnWG bleibt für Bestand und Projekte mit FID vor Inkrafttreten & Inbetriebnahme bis 04.08.2029 erhalten. Danach greift ein Kapazitätspreis.",
+  letzte:"29.05.2026",meilenstein:"Detailregeln in der finalen Festlegung",inkraft:"ab 2029",
+  auswirkungen:{pv:"PV+Speicher-Kombis behalten Planungssicherheit bei rechtzeitiger FID.",lade:"Pufferspeicher an Ladeparks profitieren vom Vertrauensschutz.",speicher:"Klares Zeitfenster: FID vor Inkrafttreten + IBN bis 04.08.2029 sichert 20 Jahre Befreiung.",netze:"Speicher-Zubau soll netzdienlich erfolgen; Kapazitätspreis lenkt die Standortwahl."},
+  finanzen:{privat:"Heimspeicher (NS) bleiben ohnehin entgeltfrei.",kleinGewerbe:"Gewerbespeicher: FID-Timing entscheidet über 20 Jahre Kostenvorteil.",großGewerbe:"Großspeicher-Business-Case hängt am Stichtag 04.08.2029.",industrie:"Vertrauensschutz sichert getätigte Investitionen ab; Neuprojekte einpreisen."},
+  chronik:[{d:"2026-01",disp:"Jan 2026",label:"Diskussion Speicher-Netzentgelte",state:"done"},{d:"2026-05",disp:"27.05.2026",label:"Vertrauensschutz bestätigt",state:"now"},{d:"2026-12",disp:"Ende 2026",label:"Detailregeln finale Festlegung",state:"future"},{d:"2029-08",disp:"04.08.2029",label:"Stichtag Inbetriebnahme",state:"future",gueltig:true}],
+  paras:["p118","kapazitaetspreis"],tags:["Speicher","§118 EnWG","Vertrauensschutz"],
+  quellen:[{label:"gesetze-im-internet · EnWG (§118)",url:"https://www.gesetze-im-internet.de/enwg_2005/"},{label:"Bundesnetzagentur · Pressemitteilung AgNes (27.05.2026)",url:"https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2026/20260527_Agnes.html"}]},
+
+ {id:"energysharing",art:"gesetz",kuerzel:"Energy Sharing",title:"Energy Sharing (§42c EnWG)",kat:"c-lime",behoerde:"EnWG · in Kraft (anwendbar ab 01.06.2026)",stages:GESETZ_STAGES,cur:5,status:"inkraft",statusText:"In Kraft · anwendbar ab 01.06.2026",
+  richtung:"Lokale Energiegemeinschaften: erneuerbaren Strom über das öffentliche Netz mit Dritten teilen — Umsetzung der EU-Strombinnenmarktrichtlinie (Art. 15a).",
+  wirtschaft:"Mehrerlös gegenüber Einspeisevergütung möglich (je nach Vereinbarung deutlich mehr als ~7,8 ct/kWh) — ABER volle Netzentgelte, Umlagen & Steuern; kein Bonus wie in AT/IT.",
+  neu:"§42c EnWG (beschlossen 13.11.2025, in Kraft 22.12.2025) ist ab 01.06.2026 anwendbar: Letztverbraucher können EE-Strom innerhalb des Bilanzierungsgebiets eines Verteilnetzbetreibers bilanziell teilen (ab 01.06.2028 auch angrenzende Gebiete derselben Regelzone). Voraussetzung: intelligente Messsysteme (15-Min-Messung) bei allen Beteiligten.",
+  letzte:"01.06.2026",meilenstein:"VNB-Plattform (§20b EnWG) ab ~01.07.2026; breiter Rollout erst ~2029 erwartet",inkraft:"in Kraft · anwendbar ab 01.06.2026",
+  auswirkungen:{pv:"PV-Überschuss lässt sich Nachbarn/Dritten bilanziell zuordnen statt nur einzuspeisen.",lade:"Kaum direkt; Reststrombezug bleibt über regulären Liefervertrag nötig.",speicher:"Ein Speicher mit ausschließlich EE-Strom kann als geeignete Anlage teilnehmen.",netze:"Grundsatz „Netznutzung = Netzentgelt“ bleibt; VNB müssen Sharing ermöglichen (§20b-Plattform)."},
+  finanzen:{privat:"Nachbarschaftsstrom kann mehr bringen als die Einspeisung — aber volle Netzentgelte/Umlagen/Steuer.",kleinGewerbe:"Im selben Bilanzierungsgebiet nutzbar; hoher Vertrags- & Prozessaufwand (2 Verträge je Abnehmer).",großGewerbe:"Begrenzt: Betrieb der Anlage darf nicht überwiegend gewerblich sein (Hauptzweck-Kriterium).",industrie:"Wenig relevant wegen Hauptzweck-Kriterium; ggf. für nicht-gewerbliche Konstellationen."},
+  chronik:[{d:"2024-11",disp:"2024",label:"EU-Vorgabe (EMD III, Art. 15a)",state:"done"},{d:"2025-11",disp:"13.11.2025",label:"Bundestag beschließt §42c EnWG",state:"done"},{d:"2025-12",disp:"22.12.2025",label:"EnWG-Novelle in Kraft",state:"done"},{d:"2026-06",disp:"01.06.2026",label:"Anwendbar: Sharing im Bilanzierungsgebiet",state:"now",gueltig:true},{d:"2026-07",disp:"~01.07.2026",label:"VNB-Plattform (§20b EnWG)",state:"future"},{d:"2028-06",disp:"01.06.2028",label:"Ausweitung auf angrenzende Gebiete",state:"future"}],
+  paras:["p42c","bilanzkreis","p42a","p42b","messstelle"],tags:["Energy Sharing","§42c","PV","Bilanzierung"],
+  quellen:[{label:"gesetze-im-internet · EnWG (§42c)",url:"https://www.gesetze-im-internet.de/enwg_2005/"},{label:"Bundestag DIP · Gesetzgebungsverfahren",url:"https://dip.bundestag.de/"}]},
+
+ {id:"smgw",art:"gesetz",kuerzel:"Smart-Meter / dyn. Tarife",title:"Messwesen & §41a EnWG",kat:"c-teal",behoerde:"BMWK / Bundesnetzagentur",stages:GESETZ_STAGES,cur:5,status:"inkraft",statusText:"In Kraft – Umsetzung läuft",
+  richtung:"Digitalisierung des Messwesens als Voraussetzung für Flexibilität, dynamische Tarife und §14a-Steuerung.",
+  wirtschaft:"Smart Meter + dynamische Tarife senken Bezugskosten bei flexibler Last und ermöglichen §14a-Rabatte.",
+  neu:"Rollout intelligenter Messsysteme (GNDEW) und Pflicht zu dynamischen Stromtarifen (§41a EnWG). Voraussetzung für Direktvermarktung kleiner Anlagen, spotindizierten Bezug und Energy Sharing.",
+  letzte:"laufend",meilenstein:"Fortlaufende Rollout- und Anpassungsschritte",inkraft:"in Kraft",
+  auswirkungen:{pv:"Smart Meter ermöglicht Direktvermarktung, Nulleinspeise-Steuerung und Energy Sharing kleiner PV.",lade:"Basis für §14a-gesteuertes, netzdienliches Laden mit reduziertem Netzentgelt.",speicher:"Ermöglicht spotoptimiertes Laden/Entladen (Arbitrage, Eigenverbrauch).",netze:"Messdaten sind Grundlage für dynamische Netzentgelte und Steuerung."},
+  finanzen:{privat:"Dynamischer Tarif + Smart Meter kann Bezugskosten bei Lastverschiebung senken.",kleinGewerbe:"Spotindizierter Bezug lohnt bei flexiblen Lasten.",großGewerbe:"Lastmanagement über Messdaten senkt Netz- und Beschaffungskosten.",industrie:"Grundlage für §19-Optimierung und Flexibilitätsvermarktung."},
+  chronik:[{d:"2023-05",disp:"2023",label:"GNDEW in Kraft",state:"done"},{d:"2025-01",disp:"2025",label:"Dynamische Tarife Pflicht (§41a)",state:"done"},{d:null,disp:"laufend",label:"Rollout & Anpassungen",state:"now"}],
+  paras:["p41a","p14a","messstelle"],tags:["Smart Meter","dynamische Tarife","Flexibilität"],
+  quellen:[{label:"gesetze-im-internet · Messstellenbetriebsgesetz",url:"https://www.gesetze-im-internet.de/messbg/"},{label:"gesetze-im-internet · EnWG (§41a)",url:"https://www.gesetze-im-internet.de/enwg_2005/"}]},
+
+ {id:"eu",art:"gesetz",kuerzel:"EU-Ebene",title:"Strommarktdesign & RED III",kat:"c-amber",behoerde:"EU-Kommission / nationale Umsetzung",stages:GESETZ_STAGES,cur:5,status:"inkraft",statusText:"In Kraft – nationale Umsetzung",
+  richtung:"Mehr langfristige Preisabsicherung (PPA, CfD) und schnellere Genehmigungen für Erneuerbare.",
+  wirtschaft:"PPAs und CfDs verbessern Finanzierung und Preissicherung großer Projekte.",
+  neu:"Reform des EU-Strommarktdesigns (PPAs, Differenzverträge) und Umsetzungsfristen der Erneuerbaren-Richtlinie RED III. Wirkt mittelbar auf EEG-Ausschreibungen und Genehmigungstempo.",
+  letzte:"laufend",meilenstein:"Nationale Umsetzungsakte",inkraft:"in Kraft (Umsetzung)",
+  auswirkungen:{pv:"PPAs werden als Vermarktungsweg für größere PV gestärkt.",lade:"Beschleunigungsgebiete können Anschluss-/Genehmigungswege verkürzen.",speicher:"EU-Rahmen erkennt Speicher als Flexibilität an.",netze:"Schnellere Genehmigungen sollen den Netzausbau beschleunigen."},
+  finanzen:{privat:"Kaum direkter Effekt.",kleinGewerbe:"PPA meist erst ab größerer Anlagengröße relevant.",großGewerbe:"PPA/CfD verbessern die Finanzierbarkeit großer Projekte.",industrie:"Langfrist-PPAs sichern Strompreise und Grünstrom-Nachweis."},
+  chronik:[{d:"2024-06",disp:"2024",label:"EU-Strommarktreform in Kraft",state:"done"},{d:"2024-01",disp:"2024",label:"RED III in Kraft",state:"done"},{d:null,disp:"laufend",label:"Nationale Umsetzung",state:"now"}],
+  paras:["marktpraemie"],tags:["EU","Strommarkt","RED III","PPA"],
+  quellen:[{label:"EUR-Lex · EU-Rechtsakte",url:"https://eur-lex.europa.eu/"}]},
+
+ {id:"urteilKundenanlage",art:"urteil",kuerzel:"Rechtsprechung · Kundenanlage",title:"Kundenanlage: EuGH & BGH",kat:"c-plum",behoerde:"EuGH C-293/23 (28.11.2024) · BGH 13.05.2025",stages:URTEIL_STAGES,cur:2,status:"urteil",statusText:"Urteil ergangen – Gesetzesanpassung erwartet",
+  richtung:"Das deutsche Kundenanlagen-Privileg (netz- und regulierungsfrei) ist mit EU-Recht unvereinbar — dezentrale Quartiers- und Arealkonzepte kommen auf den Prüfstand.",
+  wirtschaft:"Entfällt die Netzentgeltbefreiung, kann die Wirtschaftlichkeit von Quartiers-/Arealversorgung deutlich sinken; Energy Sharing (§42c), Mieterstrom (§42a) und GGV (§42b) rücken als Alternativen in den Fokus.",
+  neu:"Der EuGH (C-293/23, 28.11.2024) erklärte die weite Definition der Kundenanlage (§3 Nr. 24a EnWG) für unionsrechtswidrig; der BGH entschied den Ausgangsfall am 13.05.2025 entsprechend (Betreiber = Netzbetreiber). Eine Anpassung des §3 EnWG ist zu erwarten; laufende Projekte sind im Einzelfall zu prüfen.",
+  letzte:"13.05.2025",meilenstein:"Gesetzgeberische Anpassung des §3 EnWG erwartet; Einzelfallprüfung",inkraft:"Wirkung ab Urteil / richtlinienkonforme Auslegung",
+  auswirkungen:{pv:"PV in Quartiers-/Arealkonzepten regulatorisch neu bewerten.",lade:"Areal-Ladeinfrastruktur hinter einer „Kundenanlage“ betroffen.",speicher:"Speicher in Quartierslösungen: Kalkulation prüfen.",netze:"Große Kundenanlagen können künftig als regulierte Verteilernetze gelten (Pflichten, §4-Genehmigung)."},
+  finanzen:{privat:"Mieter in großen Quartierslösungen: Versorgungsmodell/Preis kann sich ändern.",kleinGewerbe:"Areal-/Quartiersgewerbe: Wegfall der Netzentgeltbefreiung möglich.",großGewerbe:"Weiterverteilung an Dritte im Areal: Regulierungs- & Kostenrisiko.",industrie:"Betriebliche Eigenversorgung (§3 Nr. 24b) ggf. mittelbar betroffen; §110 (geschlossenes Verteilernetz) prüfen."},
+  chronik:[{d:"2022-12",disp:"13.12.2022",label:"BGH-Vorlage an EuGH (EnVR 83/20)",state:"done"},{d:"2024-11",disp:"28.11.2024",label:"EuGH: Privileg unionsrechtswidrig (C-293/23)",state:"done"},{d:"2025-05",disp:"13.05.2025",label:"BGH entscheidet Ausgangsfall",state:"now"},{d:"2026-09",disp:"erwartet",label:"Anpassung §3 EnWG",state:"future",gueltig:true}],
+  paras:["kundenanlage","p42c","p42a","p42b"],tags:["Urteil","Kundenanlage","Quartier","Netzentgelte"],
+  quellen:[{label:"EuGH (CURIA) · Rechtssache C-293/23",url:"https://curia.europa.eu/"},{label:"Bundesgerichtshof · Entscheidungen",url:"https://www.bundesgerichtshof.de/"}]},
+
+ {id:"urteilEegFaellig",art:"urteil",kuerzel:"Rechtsprechung · EEG-Vergütung",title:"EEG-Vergütung: Fälligkeit (BGH)",kat:"c-plum",behoerde:"BGH · Urteil vom 10.02.2026",stages:URTEIL_STAGES,cur:1,status:"urteil",statusText:"Urteil ergangen – Umsetzung in der Praxis",
+  richtung:"Klarstellung zur Systematik der EEG-Vergütung: jahresbezogener Anspruch, fällig mit der Jahresendabrechnung.",
+  wirtschaft:"Betrifft Liquidität und Planung von PV-Betreibern; monatliche Abschlagszahlungen bleiben nach Berichtslage zulässig.",
+  neu:"Der BGH hat am 10.02.2026 klargestellt, dass die EEG-Vergütung ein jahresbezogener Anspruch ist, der erst mit der Jahresendabrechnung fällig wird; monatliche Abschläge bleiben laut Fachberichten zulässig. (Aktenzeichen laut Fachpresse — bitte über die offizielle Quelle verifizieren.)",
+  letzte:"10.02.2026",meilenstein:"Umsetzung in der Abrechnungspraxis der Netzbetreiber",inkraft:"Wirkung ab Urteil",
+  auswirkungen:{pv:"PV-Betreiber: Fälligkeit/Abrechnung der Einspeisevergütung betroffen.",lade:"Kaum direkt.",speicher:"Kaum direkt.",netze:"Netzbetreiber: Abrechnungsprozesse anpassen."},
+  finanzen:{privat:"Kleine PV: Zahlungsrhythmus/Liquidität im Blick behalten.",kleinGewerbe:"Cashflow-Planung an die Abrechnungslogik anpassen.",großGewerbe:"Relevanz je nach Vertragsgestaltung.",industrie:"Gering."},
+  chronik:[{d:"2026-02",disp:"10.02.2026",label:"BGH-Urteil zur Fälligkeit",state:"now"},{d:"2026-06",disp:"laufend",label:"Umsetzung in Abrechnungspraxis",state:"future"}],
+  paras:["marktpraemie","anzulegenderwert"],tags:["Urteil","EEG","Fälligkeit","Liquidität"],
+  quellen:[{label:"Bundesgerichtshof · Entscheidungen",url:"https://www.bundesgerichtshof.de/"}]}
+];
+
+const lexikon=[
+ {id:"p19",lkat:"kfm",p:"§19 Abs. 2 StromNEV",g:"Stromnetzentgeltverordnung",ti:"Individuelle Netzentgelte / Sonderentgelte",er:"Reduzierte Netzentgelte für besondere Verbrauchsprofile: „atypische Netznutzung“ (Satz 1) belohnt Verbrauch außerhalb der Hochlastzeitfenster; die „Bandlast“-Regelung (Satz 2) gilt für sehr gleichmäßigen Verbrauch mit hohen Benutzungsstunden (≥7.000 h/a, ≥10 GWh). MVP-relevant ist Satz 1 ab ~2.500 h/a.",fuerWen:"Industrie & großes Gewerbe mit hohem, gleichmäßigem oder verschiebbarem Stromverbrauch.",aendert:"Im AgNes-Verfahren wird die Systematik neu geregelt: atypische Netznutzung (Satz 1) übergangsweise erhalten, Bandlast (Satz 2) für Bestand bis 31.12.2031.",wirtschaft:"Reduziert den Netzentgelt-Leistungspreis oft um 20–80 %; bei großen Abnahmestellen schnell fünf- bis sechsstellige Einsparungen pro Jahr. Hebel: Lastprofil-Optimierung, ggf. per Speicher.",bt:["§19","Industrie","Netze"]},
+ {id:"p118",lkat:"kfm",p:"§118 Abs. 6 EnWG",g:"Energiewirtschaftsgesetz",ti:"Netzentgeltbefreiung für Stromspeicher",er:"Neue Stromspeicher sind für 20 Jahre ab Inbetriebnahme von den Netzentgelten befreit. Zentral für den Business-Case von Batteriespeichern; im AgNes-Verfahren über Vertrauensschutz-Stichtage abgesichert.",fuerWen:"Betreiber neuer Batterie-Großspeicher und Gewerbespeicher.",aendert:"20-Jahres-Befreiung bleibt für Bestand und Projekte mit FID vor Inkrafttreten & Inbetriebnahme bis 04.08.2029; danach greift ein Kapazitätspreis.",wirtschaft:"Netzentgelte können 20–40 % der Vollkosten eines Speichers ausmachen — die Befreiung entscheidet oft über die Wirtschaftlichkeit. Das Stichtags-Timing ist bares Geld.",bt:["Speicher","Netze"]},
+ {id:"p41a",lkat:"kfm",p:"§41a EnWG",g:"Energiewirtschaftsgesetz",ti:"Dynamische Stromtarife",er:"Verpflichtet Lieferanten, dynamische (börsenpreisorientierte) Tarife anzubieten. Voraussetzung: intelligentes Messsystem. Grundlage für spotindizierten Bezug und flexible Eigenverbrauchsstrategien.",fuerWen:"Haushalte & Gewerbe mit flexiblen Lasten (Wärmepumpe, E-Auto, Speicher) und Smart Meter.",aendert:"Lieferanten müssen dynamische, börsenpreisorientierte Tarife anbieten.",wirtschaft:"Lastverschiebung in günstige Stunden senkt den Arbeitspreis-Anteil spürbar (grob 10–30 %, stark last- und verhaltensabhängig).",bt:["dynamische Tarife","Privat"]},
+ {id:"marktpraemie",lkat:"kfm",p:"Marktprämie / Direktvermarktung",g:"EEG",ti:"Gleitende Marktprämie",er:"Statt fester Einspeisevergütung vermarkten Betreiber den Strom an der Börse und erhalten die Differenz zum „anzulegenden Wert“ als Prämie. Ab bestimmten Schwellen ist die Direktvermarktung Pflicht — künftig schon ab 25 kW.",fuerWen:"PV-/EE-Betreiber oberhalb der Direktvermarktungsschwelle (künftig bereits ab 25 kW).",aendert:"Vermarktung an der Börse statt fester Vergütung; die Pflichtschwelle sinkt auf 25 kW.",wirtschaft:"Zusatzkosten für die Direktvermarktung (grob 0,2–0,5 ct/kWh) plus Marktpreisrisiko; bei negativen Preisen drohen Erlösausfälle.",bt:["PV","Vergütung"]},
+ {id:"anzulegenderwert",lkat:"kfm",p:"Anzulegender Wert",g:"EEG",ti:"Vergütungs-Referenzwert",er:"Gesetzlich bzw. per Ausschreibung bestimmter Zielwert je kWh, an dem Marktprämie/Vergütung ausgerichtet werden. Liegt der Marktwert darüber, können künftig Überschüsse abgeschöpft werden (Clawback).",fuerWen:"Alle EE-Betreiber mit Vergütung oder Ausschreibungszuschlag.",aendert:"Referenzwert je kWh; künftig Abschöpfung von Überschüssen bei hohen Marktpreisen (Clawback).",wirtschaft:"Bestimmt die Erlösuntergrenze und deckelt zugleich Übergewinne — planbare, aber nach oben begrenzte Erlöse.",bt:["PV","Vergütung"]},
+ {id:"bkz",lkat:"kfm",p:"Baukostenzuschuss (BKZ)",g:"Netzanschluss",ti:"Beteiligung an Anschlusskosten",er:"Einmalzahlung des Anschlussnehmers zur (Mit-)Finanzierung von Netzanschluss/-ausbau. Ein höherer BKZ verteuert Investitionen und kann Projekte an schwachen Netzpunkten unwirtschaftlich machen.",fuerWen:"Anschlussnehmer großer Verbraucher/Erzeuger: Ladeparks, Gewerbe, Industrie, Freiflächen-PV.",aendert:"Im Netzpaket-Entwurf werden höhere/breitere Baukostenzuschüsse diskutiert.",wirtschaft:"Einmalige Anschlusskosten können vier- bis siebenstellig sein und ein Projekt an schwachen Netzpunkten kippen — früh in die Investitionsrechnung einpreisen.",bt:["Netze","Ladeinfrastruktur","Industrie"]},
+ {id:"kapazitaetspreis",lkat:"kfm",p:"Kapazitätspreis (AgNes)",g:"Netzentgeltsystematik",ti:"Jährliches Entgelt je kW",er:"Künftiges jährliches Netzentgelt (zunächst ~4–7 €/kW/a) für Erzeuger >30 kW und neue Speicher — ohne Arbeitspreis. Erstmals beteiligen sich damit auch Einspeiser und Speicher an der Netzfinanzierung.",fuerWen:"Erzeuger über 30 kW und neue Speicher.",aendert:"Neues jährliches Netzentgelt je kW ab 2029 (zunächst 4–7 €/kW/a), ohne Arbeitspreis.",wirtschaft:"Beispiel: 1-MW-Anlage → 4.000–7.000 €/a laufende Netzkosten, die es heute nicht gibt. Muss in die Betriebskosten-Kalkulation ab 2029.",bt:["Netze","Speicher","PV"]},
+ {id:"p42c",lkat:"kfm",p:"§42c EnWG",g:"Energiewirtschaftsgesetz",ti:"Energy Sharing (gemeinsame Nutzung)",er:"Ermöglicht seit dem 01.06.2026, EE-Strom über das öffentliche Netz innerhalb eines Bilanzierungsgebiets mit Dritten zu teilen (bilanzielle Zuordnung, kein physischer Direktbezug). Voraussetzung: Smart Meter mit 15-Min-Messung. In Deutschland ohne Netzentgelt-Privileg — volle Entgelte/Umlagen/Steuern.",fuerWen:"PV-Betreiber & Verbraucher in derselben Region (Bilanzierungsgebiet) — v. a. Privat, Kommunen, Genossenschaften.",aendert:"Seit 01.06.2026: EE-Strom bilanziell mit Dritten teilen; Voraussetzung sind Smart Meter (15-Min).",wirtschaft:"Erlös je geteilter kWh kann über der Einspeisevergütung (~7,8 ct) liegen — aber volle Netzentgelte/Umlagen/Steuern und hoher Prozessaufwand mindern den Vorteil deutlich.",bt:["Energy Sharing","PV","Bilanzierung","Privat"]},
+ {id:"p42a",lkat:"kfm",p:"§42a EnWG",g:"Energiewirtschaftsgesetz",ti:"Mieterstrom",er:"Lokal (im Gebäude) erzeugter PV-Strom wird per Mieterstromvertrag direkt an Mieter geliefert; Preis max. 90 % des Grundversorgungstarifs. Lokal verbrauchter Strom ist netzentgelt-/umlagefrei (Ersparnis grob 9–18 ct/kWh).",fuerWen:"Vermieter/Wohnungswirtschaft mit PV auf Mehrfamilienhäusern sowie deren Mieter.",aendert:"Direktlieferung an Mieter; Preis max. 90 % des Grundversorgungstarifs.",wirtschaft:"Lokal verbrauchter Strom spart Netzentgelte & Umlagen (~9–18 ct/kWh); höherer Eigenverbrauch verbessert die PV-Rendite deutlich.",bt:["Mieterstrom","PV","Wohnungswirtschaft"]},
+ {id:"p42b",lkat:"kfm",p:"§42b EnWG",g:"Energiewirtschaftsgesetz",ti:"Gemeinschaftliche Gebäudeversorgung (GGV)",er:"PV-Strom aus einer Gebäudestromanlage wird innerhalb desselben Gebäudes ohne Netzdurchleitung gemeinsam genutzt — dadurch netzentgeltfrei. Für Mehrfamilienhäuser oft wirtschaftlicher als Energy Sharing.",fuerWen:"Eigentümer/Betreiber von Mehrfamilien- und Gewerbegebäuden mit PV.",aendert:"Gemeinsame Nutzung im selben Gebäude ohne Netzdurchleitung → netzentgeltfrei.",wirtschaft:"Meist wirtschaftlicher als Energy Sharing (keine Netzentgelte), weil physisch im Gebäude; erschließt hohen Eigenverbrauch im MFH.",bt:["GGV","PV","Gebäude"]},
+ {id:"kundenanlage",lkat:"kfm",p:"§3 Nr. 24a EnWG",g:"Energiewirtschaftsgesetz",ti:"Kundenanlage",er:"Bislang von Netzregulierung und Netzentgelten ausgenommene lokale Verteilinfrastruktur (z. B. Quartiere). Der EuGH (C-293/23, 2024) hält die weite deutsche Definition für EU-rechtswidrig; die Wirtschaftlichkeit vieler Quartierslösungen steht auf dem Prüfstand.",fuerWen:"Betreiber von Quartiers-, Areal- und Gewerbepark-Lösungen mit Weiterverteilung an Dritte.",aendert:"EuGH/BGH: das weite Privileg ist EU-rechtswidrig; eine Anpassung des §3 EnWG wird erwartet.",wirtschaft:"Entfällt die Netzentgeltbefreiung, steigen die Kosten der Weiterverteilung erheblich — Geschäftsmodelle prüfen, ggf. auf §42a/§42b/§42c ausweichen.",bt:["Kundenanlage","Quartier","Netzentgelte"]},
+ {id:"bilanzkreis",lkat:"kfm",p:"Bilanzkreis / Bilanzierungsgebiet",g:"Marktkommunikation / EnWG",ti:"Kaufmännische Strombilanzierung",er:"Strom wird nicht physisch, sondern kaufmännisch in „Bilanzkreisen“ Erzeugung und Verbrauch zugeordnet; ein „Bilanzierungsgebiet“ ist der räumliche Rahmen eines Verteilnetzbetreibers. Energy Sharing (§42c) findet zunächst innerhalb eines Bilanzierungsgebiets statt — dort werden geteilte Mengen viertelstündlich verrechnet.",fuerWen:"Alle Marktakteure; unmittelbar relevant für Energy-Sharing-Modelle.",aendert:"Sharing (§42c) läuft zunächst innerhalb eines Bilanzierungsgebiets; geteilte Mengen werden viertelstündlich verrechnet.",wirtschaft:"Der räumliche Zuschnitt (Bilanzierungsgebiet) begrenzt, mit wem geteilt werden kann — und damit die adressierbare Kundenzahl und Erlösbasis.",bt:["Bilanzierung","Energy Sharing","Markt"]},
+ {id:"p14a",lkat:"tech",p:"§14a EnWG",g:"Energiewirtschaftsgesetz",ti:"Steuerbare Verbrauchseinrichtungen",er:"Wärmepumpen, Wallboxen und Heimspeicher können vom Netzbetreiber netzorientiert gesteuert (gedimmt) werden. Im Gegenzug gibt es ein reduziertes Netzentgelt. Kern für netzdienliches Laden und die Integration großer Verbraucher in der Niederspannung.",fuerWen:"Haushalte/Gewerbe mit Wärmepumpe, Wallbox, Heimspeicher — und Netzbetreiber.",aendert:"Der Netzbetreiber darf steuerbar dimmen; im Gegenzug gibt es ein reduziertes Netzentgelt.",wirtschaft:"Rabatt-Module: pauschal ~110–190 €/a (Modul 1) oder arbeitspreisbasiert (Modul 2/3). Für Ladeinfrastruktur ein echter Kostenhebel.",bt:["Ladeinfrastruktur","Speicher","Netze"]},
+ {id:"redispatch",lkat:"tech",p:"§13 EnWG · Redispatch",g:"Energiewirtschaftsgesetz",ti:"Netzstabilisierende Eingriffe",er:"Netzbetreiber dürfen die Einspeisung an-/abregeln, um Engpässe zu beheben. „Redispatch 2.0“ bezieht auch EE- und KWK-Anlagen ab 100 kW ein. Kernfrage künftig: bleibt eine Entschädigung bei Abregelung erhalten?",fuerWen:"EE-/KWK-Betreiber ab 100 kW sowie Netzbetreiber.",aendert:"Redispatch 2.0 bezieht EE ein; das Netzpaket stellt die Entschädigung bei Abregelung infrage.",wirtschaft:"Bisher wird abgeregelte Energie i. d. R. entschädigt; entfällt das, drohen Erlösausfälle (grob 10–20 % an netzengen Standorten).",bt:["Netze","PV","Redispatch"]},
+ {id:"p9eeg",lkat:"tech",p:"§9 EEG",g:"EEG",ti:"Technische Vorgaben / Einspeisemanagement",er:"Regelt technische Anforderungen wie fernsteuerbare Wirkleistungsreduzierung und Einspeisemanagement. Grundlage für Wirkleistungsdeckel (z. B. 50 %) und die netzseitige Steuerbarkeit von Anlagen.",fuerWen:"PV-Betreiber (Steuerbarkeit / Wirkleistungsbegrenzung).",aendert:"Grundlage für Wirkleistungsdeckel (z. B. 50 %) und die Fernsteuerbarkeit von Anlagen.",wirtschaft:"Ein 50-%-Deckel mindert den einspeisbaren Ertrag von Süd-Anlagen um wenige Prozent — mit Speicher oder Ost-West-Ausrichtung meist auffangbar.",bt:["PV","Netze"]},
+ {id:"messstelle",lkat:"tech",p:"GNDEW / Messstellenbetrieb",g:"Messstellenbetriebsgesetz",ti:"Smart-Meter-Rollout",er:"Gesetz zur Digitalisierung der Energiewende: beschleunigter Rollout intelligenter Messsysteme mit festen Fristen und Preisobergrenzen. Technische Voraussetzung für §14a, §41a, dynamische Netzentgelte und Energy Sharing.",fuerWen:"Alle mit Smart-Meter-Pflicht; technische Voraussetzung für Flexprodukte.",aendert:"Beschleunigter Rollout mit gesetzlichen Preisobergrenzen.",wirtschaft:"Den jährlichen Messkosten (Preisobergrenzen je Fallgruppe) stehen Einsparungen aus §14a/§41a/dynamischen Entgelten gegenüber — bei aktiver Nutzung meist positiv.",bt:["Smart Meter","Netze","Steuerung"]}
+];
+
+const fristen=[
+ {dt:"01.06.2026",lb:"Energy Sharing (§42c) anwendbar",c:"#6F8412"},
+ {dt:"~01.07.2026",lb:"VNB-Plattform §20b EnWG",c:"#6F8412"},
+ {dt:"01.01.2027",lb:"EEG 2027 geplantes Inkrafttreten",c:"#E6007E"},
+ {dt:"Anfang 2027",lb:"§19 / Industrie-Regeln — Entscheidung",c:"#2F6CBF"},
+ {dt:"31.12.2028",lb:"StromNEV läuft aus (AgNes-Ablösung)",c:"#2F6CBF"},
+ {dt:"01.01.2029",lb:"AgNes-Netzentgelte in Kraft",c:"#2F6CBF"},
+ {dt:"04.08.2029",lb:"Stichtag Speicher-Vertrauensschutz",c:"#6F8412"},
+ {dt:"31.12.2031",lb:"Bandlast-Regelung für Bestand endet",c:"#2F6CBF"}
+];
+
+let view="kacheln", activeStatus="all", activeArt="all", activeDom="all", activeLkat="all", query="", matrixMode="dom", zpMode="achse";
+let modalStack=[];
+const el=id=>document.getElementById(id);
+const fmtStages=s=>s.replace(/\n/g,' ');
+const lexById=id=>lexikon.find(x=>x.id===id);
+const itemById=id=>items.find(x=>x.id===id);
+function tileHay(it){return [it.title,it.kuerzel,it.neu,it.richtung,it.wirtschaft,it.tags.join(" "),Object.values(it.auswirkungen).join(" "),Object.values(it.finanzen).join(" "),it.paras.map(p=>{const l=lexById(p);return l?l.p+" "+l.ti+" "+l.er:p;}).join(" ")].join(" ").toLowerCase();}
+function filteredItems(){const q=query.trim().toLowerCase();return items.filter(it=>{if(activeArt!=="all"&&it.art!==activeArt)return false;if(activeStatus!=="all"&&it.status!==activeStatus)return false;if(!q)return true;return tileHay(it).includes(q);});}
+function decYear(d){if(!d)return null;const p=d.split('-');const y=+p[0],m=p[1]?+p[1]:1,day=p[2]?+p[2]:1;return y+((m-1)+(day-1)/30)/12;}
+function pctOf(d){const dy=decYear(d);if(dy===null)return null;return Math.max(0,Math.min(100,(dy-AX_START)/(AX_END-AX_START)*100));}
+function decNow(){const n=new Date();return n.getFullYear()+(n.getMonth())/12;}
+function nowPct(){const dy=decNow();return Math.max(0,Math.min(100,(dy-AX_START)/(AX_END-AX_START)*100));}
+
+function tileHTML(it){
+  const c=KAT_COLOR[it.kat],stc=STATUS[it.status].color;
+  const segs=it.stages.map((s,i)=>`<div class="seg ${i<it.cur?'done':(i===it.cur?'cur':'')}"></div>`).join('');
+  const tags=it.tags.slice(0,4).map(t=>`<span class="tag">${t}</span>`).join('');
+  let spotlight="";
+  if(activeDom!=="all"){const label=DOMS.find(d=>d[0]===activeDom)[1];spotlight=`<div class="spotlight"><b>Für ${label}</b>${it.auswirkungen[activeDom]}</div>`;}
+  const locked=DEMO&&DEMO_LOCK.includes(it.id);
+  return `<article class="tile${locked?' locked':''}" style="--c:${c}" ${locked?'':'tabindex="0"'} data-id="${it.id}">${locked?LOCK_BADGE:''}<div class="lockwrap">
+    <div class="t-top"><div><div class="t-kuerzel">${it.kuerzel}</div><div class="t-title">${it.title}</div><div class="t-behoerde">${it.behoerde}</div></div><div class="badge" style="--c:${stc}">${STATUS[it.status].label}</div></div>
+    <div class="pipe" style="--c:${stc}"><div class="pipe-track">${segs}</div><div class="pipe-lab"><span>${it.art==='urteil'?'Verfahren':(it.art==='festlegung'?'Festlegung':'Verfahren')}</span><b>${fmtStages(it.stages[it.cur])}</b></div></div>
+    <div class="t-richtung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>${it.richtung}</span></div>
+    <div class="t-euro"><b>€</b><span>${it.wirtschaft}</span></div>
+    ${spotlight}
+    <div class="t-neu">${it.neu}</div>
+    <div class="t-meta"><div class="row"><span>Letzte Änderung</span><span>${it.letzte}</span></div><div class="row"><span>Nächster Schritt</span><span>${it.meilenstein}</span></div><div class="row"><span>${it.art==='urteil'?'Wirkung':'Inkrafttreten'}</span><span>${it.inkraft}</span></div></div>
+    <div class="t-tags">${tags}</div>
+    <div class="t-foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>Details, Zeitplan & Auswirkungen</div>
+  </div></article>`;
+}
+function renderKacheln(){
+  const list=filteredItems();
+  el('grid').innerHTML=list.map(tileHTML).join('');
+  el('empty').style.display=list.length?"none":"block";
+  el('grid').querySelectorAll('.tile:not(.locked)').forEach(t=>{t.addEventListener('click',()=>openTopic(t.dataset.id));t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openTopic(t.dataset.id);}});});
+  el('count').textContent=`${list.length} von ${items.length} Themen`+(activeArt!=="all"?` · Art: ${ARTEN[activeArt]}`:"")+(activeStatus!=="all"?` · Status: ${STATUS[activeStatus].label}`:"")+(activeDom!=="all"?` · Bereich: ${DOMS.find(d=>d[0]===activeDom)[1]}`:"")+(query.trim()?` · Suche: „${query.trim()}“`:"");
+}
+function renderZeitplan(){
+  const axis=zpMode==='achse';
+  el('zpAxisWrap').style.display=axis?'block':'none';
+  el('zpListWrap').style.display=axis?'none':'block';
+  if(axis)renderAxis();else renderTerminliste();
+}
+function renderTerminliste(){
+  const list=filteredItems();
+  let events=[];
+  list.forEach(it=>it.chronik.forEach(ev=>events.push({disp:ev.disp,label:ev.label,state:ev.state,gueltig:ev.gueltig,d:ev.d,dy:decYear(ev.d),kuerzel:it.kuerzel,id:it.id,color:KAT_COLOR[it.kat]})));
+  const dated=events.filter(e=>e.dy!==null).sort((a,b)=>a.dy-b.dy);
+  const undated=events.filter(e=>e.dy===null);
+  const dNow=decNow();
+  let html='<div class="termliste">';
+  let lastYear=null, heuteDone=false;
+  dated.forEach(e=>{
+    if(!heuteDone && e.dy>=dNow){html+=`<div class="tl-heute"><span class="tx">heute · ${new Date().toLocaleDateString('de-DE')}</span><span class="ln"></span></div>`;heuteDone=true;lastYear=null;}
+    const yr=e.d.split('-')[0];
+    if(yr!==lastYear){html+=`<div class="tl-year">${yr}</div>`;lastYear=yr;}
+    const cls=e.gueltig?'gueltig':e.state;
+    html+=`<div class="tl-row" style="--c:${e.color}" data-id="${e.id}"><div class="tl-date">${e.disp}</div><span class="tl-mk ${cls}"></span><div class="tl-body"><div class="tl-topic">${e.kuerzel}</div><div class="tl-label">${e.label}</div></div></div>`;
+  });
+  if(!heuteDone)html+=`<div class="tl-heute"><span class="tx">heute · ${new Date().toLocaleDateString('de-DE')}</span><span class="ln"></span></div>`;
+  if(undated.length){html+=`<div class="tl-year">laufend / offen</div>`;undated.forEach(e=>{html+=`<div class="tl-row" style="--c:${e.color}" data-id="${e.id}"><div class="tl-date">${e.disp}</div><span class="tl-mk ${e.gueltig?'gueltig':e.state}"></span><div class="tl-body"><div class="tl-topic">${e.kuerzel}</div><div class="tl-label">${e.label}</div></div></div>`;});}
+  html+='</div>';
+  el('zpListWrap').innerHTML=html;
+  el('zpListWrap').querySelectorAll('.tl-row').forEach(r=>r.addEventListener('click',()=>openTopic(r.dataset.id)));
+  el('count').textContent=`${dated.length+undated.length} Termine aus ${list.length} Vorhaben · chronologisch`+(activeArt!=="all"?` · Art: ${ARTEN[activeArt]}`:"")+(query.trim()?` · Suche: „${query.trim()}“`:"");
+}
+function renderAxis(){
+  const list=filteredItems();
+  const ticks=[];for(let y=AX_START;y<=AX_END;y++){ticks.push(`<span class="zp-tick ${y===AX_START?'first':''}" style="left:${(y-AX_START)/(AX_END-AX_START)*100}%">${y}</span>`);}
+  const heute=nowPct();
+  const head=`<div class="zp-head"><div class="sp"></div><div class="ax">${ticks.join('')}<span class="zp-heute-lab" style="left:${heute}%">heute</span></div></div>`;
+  const rows=list.map(it=>{
+    const c=KAT_COLOR[it.kat];
+    const dots=it.chronik.map(ev=>{const p=pctOf(ev.d);if(p===null)return "";const cls=ev.gueltig?'gueltig':ev.state;const tag=(ev.state==='now'||ev.gueltig)?`<span class="zp-tag" style="left:${p}%">${ev.disp}</span>`:"";return `<span class="zp-dot ${cls}" style="left:${p}%" title="${ev.disp} — ${ev.label}"></span>${tag}`;}).join('');
+    const laufend=it.chronik.some(e=>e.d===null)?`<span class="zp-tag" style="left:1%">laufend</span>`:"";
+    return `<div class="zp-row" style="--c:${c}"><div class="zp-lab" data-id="${it.id}"><div class="k">${it.kuerzel}</div><div class="n">${it.title}</div></div><div class="zp-track" data-id="${it.id}"><div class="zp-heute" style="left:${heute}%"></div>${dots}${laufend}</div></div>`;
+  }).join('');
+  el('zpInner').innerHTML=head+rows;
+  el('zpInner').querySelectorAll('[data-id]').forEach(node=>node.addEventListener('click',()=>openTopic(node.dataset.id)));
+  el('count').textContent=`${list.length} Vorhaben · Zeitachse ${AX_START}–${AX_END}`+(activeArt!=="all"?` · Art: ${ARTEN[activeArt]}`:"")+(query.trim()?` · Suche: „${query.trim()}“`:"");
+}
+function renderMatrix(){
+  const list=filteredItems();
+  const cols=matrixMode==="dom"?DOMS:SEGS;const key=matrixMode==="dom"?"auswirkungen":"finanzen";
+  const head=`<thead><tr><th>Vorhaben / Urteil</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead>`;
+  const body=`<tbody>`+list.map(it=>{const c=KAT_COLOR[it.kat],stc=STATUS[it.status].color;return `<tr data-id="${it.id}"><td class="law" style="--c:${c}"><div class="k">${it.kuerzel}</div><div class="n">${it.title}</div><div class="b">${it.behoerde}</div><span class="mbadge" style="background:${stc}">${STATUS[it.status].label}</span></td>`+cols.map(col=>`<td class="cell">${it[key][col[0]]}</td>`).join('')+`</tr>`;}).join('')+`</tbody>`;
+  el('mtable').innerHTML=head+body;
+  el('mtable').querySelectorAll('tbody tr').forEach(r=>r.addEventListener('click',()=>openTopic(r.dataset.id)));
+  el('count').textContent=`${list.length} Vorhaben · Matrix: ${matrixMode==="dom"?"nach Bereich":"nach Kundensegment"}`+(query.trim()?` · Suche: „${query.trim()}“`:"");
+}
+function lexCardHTML(l){
+  const kcolor=l.lkat==="kfm"?"var(--lime-ink)":"var(--blue)";
+  const klabel=l.lkat==="kfm"?"Kaufmännisch":"Technisch";
+  const kbg=l.lkat==="kfm"?"#F4F8E6":"#EAF1FB";
+  return `<div class="tile" style="--c:${l.lkat==='kfm'?'var(--lime-ink)':'var(--blue)'};cursor:pointer" data-p="${l.id}">
+    <div class="lexcard-k" style="background:${kbg};color:${kcolor}">${klabel}</div>
+    <div class="t-kuerzel" style="font-size:15px">${l.p}</div><div class="t-behoerde" style="margin-top:1px">${l.g}</div>
+    <div class="t-title" style="font-size:15px;margin-top:8px;padding-right:70px">${l.ti}</div>
+    <div class="t-neu" style="margin-top:8px">${l.er}</div>
+    <div class="t-euro" style="margin-top:10px"><b>€</b><span>${l.wirtschaft}</span></div>
+    <div class="t-tags">${l.bt.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    <div class="t-foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>Betroffene Vorhaben ansehen</div></div>`;
+}
+function renderLexikon(){
+  const q=query.trim().toLowerCase();
+  const match=l=>(!q||(l.p+" "+l.g+" "+l.ti+" "+l.er+" "+l.bt.join(" ")).toLowerCase().includes(q));
+  const kfm=lexikon.filter(l=>l.lkat==="kfm"&&match(l));
+  const tech=lexikon.filter(l=>l.lkat==="tech"&&match(l));
+  let html="";
+  const gridOpen=`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">`;
+  if((activeLkat==="all"||activeLkat==="kfm")&&kfm.length){html+=`<div class="lex-section-h"><span class="pillk" style="background:var(--lime-ink)">Kaufmännisch</span> Wirtschaftliche Auswirkungen</div>${gridOpen}${kfm.map(lexCardHTML).join('')}</div>`;}
+  if((activeLkat==="all"||activeLkat==="tech")&&tech.length){html+=`<div class="lex-section-h"><span class="pillk" style="background:var(--blue)">Technisch</span> Regelung & Steuerung der Anlagen</div>${gridOpen}${tech.map(lexCardHTML).join('')}</div>`;}
+  el('lexBody').innerHTML=html;
+  const total=(activeLkat==="kfm"?kfm.length:activeLkat==="tech"?tech.length:kfm.length+tech.length);
+  el('lexEmpty').style.display=total?"none":"block";
+  el('lexBody').querySelectorAll('[data-p]').forEach(card=>card.addEventListener('click',()=>openTopicPara(card.dataset.p)));
+  el('count').textContent=`${total} Paragrafen`+(activeLkat!=="all"?` · ${activeLkat==="kfm"?"Kaufmännisch":"Technisch"}`:"")+(q?` · Suche: „${query.trim()}“`:"");
+}
+function openTopicPara(pid){openTopic(null);modalStack=[{kind:'para',id:pid}];overlay.classList.add('on');document.body.style.overflow='hidden';renderModal();}
+
+function renderCurrent(){
+  ['kacheln','zeitplan','matrix','lexikon'].forEach(v=>el('view-'+v).style.display=view===v?'block':'none');
+  el('filterArea').style.display=view==="lexikon"?"none":"block";
+  el('lexFilter').style.display=view==="lexikon"?"block":"none";
+  el('domLabel').style.display=(view==="kacheln")?"block":"none";
+  el('domChips').style.display=(view==="kacheln")?"flex":"none";
+  el('legend').style.display=(view==="kacheln"||view==="matrix")?"flex":"none";
+  el('zpLegend').style.display=view==="zeitplan"?"flex":"none";
+  if(view==="kacheln")renderKacheln();else if(view==="zeitplan")renderZeitplan();else if(view==="matrix")renderMatrix();else renderLexikon();
+}
+
+const overlay=el('overlay'),modal=el('modal');
+function openTopic(id){if(id===null)return;modalStack=[{kind:'topic',id}];overlay.classList.add('on');document.body.style.overflow='hidden';renderModal();}
+function pushPara(pid){modalStack.push({kind:'para',id:pid});renderModal();}
+function pushTopic(id){modalStack.push({kind:'topic',id});renderModal();}
+function back(){modalStack.pop();if(!modalStack.length)closeAll();else renderModal();}
+function closeAll(){modalStack=[];overlay.classList.remove('on');document.body.style.overflow='';}
+function navTopic(dir){const top=modalStack[modalStack.length-1];if(!top||top.kind!=='topic')return;const list=filteredItems();let i=list.findIndex(x=>x.id===top.id);if(i<0)return;i+=dir;if(i<0||i>=list.length)return;modalStack[modalStack.length-1]={kind:'topic',id:list[i].id};renderModal();}
+function renderModal(){const top=modalStack[modalStack.length-1];if(top.kind==='topic')renderTopicModal(top.id);else renderParaModal(top.id);const b=modal.querySelector('.m-body');if(b)b.scrollTop=0;}
+function navBar(opts){return `<div class="m-nav">
+    <button class="navbtn" id="mBack"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>${opts.backLabel}</button>
+    ${opts.showNav?`<div class="center"><button class="navbtn icobtn" id="mPrev" ${opts.prevDis?'disabled':''}>‹</button><span class="counter">${opts.counter}</span><button class="navbtn icobtn" id="mNext" ${opts.nextDis?'disabled':''}>›</button></div>`:`<div class="center"></div>`}
+    <button class="navbtn icobtn" id="mClose" aria-label="Schließen">✕</button></div>`;}
+function wireNav(){el('mBack').onclick=back;el('mClose').onclick=closeAll;if(el('mPrev'))el('mPrev').onclick=()=>navTopic(-1);if(el('mNext'))el('mNext').onclick=()=>navTopic(1);}
+function srcLink(s){return `<a href="${s.url}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg><span>${s.label}<span class="u">${s.url}</span></span></a>`;}
+function renderTopicModal(id){
+  const it=itemById(id);if(!it)return;
+  const c=KAT_COLOR[it.kat],stc=STATUS[it.status].color;
+  const list=filteredItems();const pos=list.findIndex(x=>x.id===id);const inList=pos>=0;
+  const deeper=modalStack.length>1;
+  const stages=it.stages.map((s,i)=>{const cls=i<it.cur?'done':(i===it.cur?'cur':'');const mark=i<it.cur?'✓':(i+1);return `<div class="m-stage ${cls}" style="--c:${stc}"><span class="marker">${mark}</span><span>${fmtStages(s)}${i===it.cur?' — aktueller Stand':''}</span></div>`;}).join('');
+  const chronik=it.chronik.map(ev=>{const cls=ev.gueltig?'gueltig':ev.state;return `<div class="ev ${cls} ${ev.state}" style="--c:${c}"><span class="mk"></span><div class="txt"><div class="dt">${ev.disp}${ev.state==='now'?'<span class="now-pill" style="background:'+c+'">aktuell</span>':''}</div><div class="lb">${ev.label}</div></div></div>`;}).join('');
+  const ausw=DOMS.map(d=>`<div class="qcell"><div class="k"><i></i>${d[1]}</div><div class="v">${it.auswirkungen[d[0]]}</div></div>`).join('');
+  const fin=SEGS.map(s=>`<div class="qcell"><div class="k"><i style="background:var(--magenta)"></i>${s[1]}</div><div class="v">${it.finanzen[s[0]]}</div></div>`).join('');
+  const paras=it.paras.length?it.paras.map(p=>{const l=lexById(p);return l?`<span class="parachip" data-p="${p}">${l.p}</span>`:"";}).join(''):'<span style="color:var(--ink-faint);font-size:13px">—</span>';
+  const src=it.quellen.map(srcLink).join('');
+  modal.style.setProperty('--c',c);
+  modal.innerHTML=navBar({backLabel:deeper?'Zurück':'Zur Übersicht',showNav:!deeper&&inList,counter:`${pos+1} / ${list.length}`,prevDis:pos<=0,nextDis:pos>=list.length-1})+
+    `<div class="m-head"><div class="m-kuerzel">${it.kuerzel}</div><div class="m-title">${it.title}</div><div class="m-behoerde">${it.behoerde}</div><div class="m-badge" style="background:${stc}">${it.statusText}</div></div>
+    <div class="m-body">
+      <h3>Richtung / Absicht</h3><div class="m-richtung">${it.richtung}</div>
+      <h3>Wirtschaftliche Kernaussage</h3><div class="m-euro">${it.wirtschaft}</div>
+      <h3>Was ist neu / was passiert gerade</h3><p>${it.neu}</p>
+      <h3>${it.art==='urteil'?'Verfahrensstand':'Verfahrensstand'}</h3><div class="m-pipe-full">${stages}</div>
+      <h3>Zeitplan / Chronik</h3><div class="chronik">${chronik}</div>
+      <h3>Was bedeutet das für …</h3><div class="quad">${ausw}</div>
+      <h3>Finanzielle Folgen nach Kundensegment</h3><div class="quad">${fin}</div>
+      <h3>Relevante Paragrafen</h3><div class="parachips">${paras}</div>
+      <h3>Eckdaten</h3><div class="quad"><div class="qcell"><div class="k">Letzte Änderung</div><div class="v" style="font-weight:800">${it.letzte}</div></div><div class="qcell"><div class="k">${it.art==='urteil'?'Wirkung':'Inkrafttreten'}</div><div class="v" style="font-weight:800">${it.inkraft}</div></div><div class="qcell" style="grid-column:1/-1"><div class="k">Nächster Meilenstein</div><div class="v" style="font-weight:800">${it.meilenstein}</div></div></div>
+      <h3>Quellen (amtlich)</h3><div class="m-src">${src}</div>
+      <div class="m-note">Beispieldaten (illustrativ). Verfahrensstand, Termine, Aktenzeichen, Zahlen und Folgen können sich geändert haben — verbindlich ist ausschließlich die verlinkte Originalquelle.</div>
+    </div>`;
+  wireNav();
+  modal.querySelectorAll('.parachip').forEach(ch=>ch.addEventListener('click',()=>pushPara(ch.dataset.p)));
+}
+function renderParaModal(pid){
+  const l=lexById(pid);if(!l)return;
+  const c=l.lkat==="kfm"?KAT_COLOR['c-lime']:KAT_COLOR['c-blue'];modal.style.setProperty('--c',c);
+  const klabel=l.lkat==="kfm"?"Kaufmännisch · wirtschaftliche Auswirkung":"Technisch · Regelung & Steuerung";
+  const rel=items.filter(it=>it.paras.includes(pid));
+  const relHTML=rel.length?rel.map(it=>`<div class="relproj" data-id="${it.id}"><span class="rk" style="background:${KAT_COLOR[it.kat]}"></span>${it.title} — ${it.kuerzel}</div>`).join(''):'<span style="color:var(--ink-faint);font-size:13px">—</span>';
+  modal.innerHTML=navBar({backLabel:'Zurück',showNav:false})+
+    `<div class="m-head"><div class="m-kuerzel">Paragraphen-Lexikon</div><div class="m-title" style="font-family:var(--mono)">${l.p}</div><div class="m-behoerde">${l.g}</div><div class="m-badge" style="background:${c}">${klabel}</div></div>
+    <div class="m-body">
+      <h3>Kurz erklärt</h3><p>${l.er}</p>
+      <h3>Für wen wichtig</h3><p>${l.fuerWen}</p>
+      <h3>Was ändert sich / worauf achten</h3><p>${l.aendert}</p>
+      <h3>Wirtschaftliche Auswirkung</h3><div class="m-euro">${l.wirtschaft}</div>
+      <h3>Betrifft</h3><div class="t-tags">${l.bt.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      <h3>Vorkommen in diesen Vorhaben / Urteilen</h3><div class="relprojs">${relHTML}</div>
+      <div class="m-note">Zusammenfassung für die schnelle Beratungs-Orientierung (illustrativ). Bewusst ohne Gesetzestext-Verlinkung; Zahlenangaben sind Richtwerte und projektabhängig zu prüfen.</div>
+    </div>`;
+  wireNav();
+  modal.querySelectorAll('.relproj').forEach(r=>r.addEventListener('click',()=>pushTopic(r.dataset.id)));
+}
+overlay.addEventListener('click',e=>{if(e.target===overlay)closeAll();});
+
+const present=el('present');let prList=[],prIdx=0;
+function openPresent(){prList=filteredItems();if(!prList.length)prList=items.slice();prIdx=0;present.classList.add('on');document.body.style.overflow='hidden';renderPresent();}
+function renderPresent(){
+  const it=prList[prIdx],c=KAT_COLOR[it.kat],stc=STATUS[it.status].color;
+  const ausw=DOMS.map(d=>`<div class="pr-row"><span class="lab">${d[1]}</span><span class="val">${it.auswirkungen[d[0]]}</span></div>`).join('');
+  const fin=SEGS.map(s=>`<div class="pr-row"><span class="lab">${s[1]}</span><span class="val">${it.finanzen[s[0]]}</span></div>`).join('');
+  el('prStage').innerHTML=`<div style="--c:${c}"><div class="pr-kuerzel" style="color:${c}">${it.kuerzel}</div><div class="pr-title">${it.title}</div><span class="pr-badge" style="background:${stc}">${it.statusText}</span><div class="pr-richtung">${it.richtung}</div><div class="pr-euro">€ &nbsp; ${it.wirtschaft}</div><div class="pr-cols"><div class="pr-col" style="--c:${c}"><h4>Was bedeutet das für …</h4>${ausw}</div><div class="pr-col" style="--c:${c}"><h4>Finanzielle Folgen</h4>${fin}</div></div><div style="margin-top:24px;font-family:var(--mono);font-size:13px;color:var(--ink-faint)">${it.art==='urteil'?'Wirkung':'Inkrafttreten'}: ${it.inkraft} · Nächster Schritt: ${it.meilenstein} · Quelle: ${it.quellen[0].label}</div></div>`;
+  el('prCounter').textContent=`${prIdx+1} / ${prList.length}`;el('prPrev').disabled=prIdx===0;el('prNext').disabled=prIdx===prList.length-1;
+  el('prDots').innerHTML=prList.map((_,i)=>`<span class="pr-dot ${i===prIdx?'on':''}" data-i="${i}"></span>`).join('');
+  el('prDots').querySelectorAll('.pr-dot').forEach(d=>d.addEventListener('click',()=>{prIdx=+d.dataset.i;renderPresent();}));
+  el('prStage').scrollTop=0;
+}
+function closePresent(){present.classList.remove('on');document.body.style.overflow='';}
+el('prPrev').onclick=()=>{if(prIdx>0){prIdx--;renderPresent();}};el('prNext').onclick=()=>{if(prIdx<prList.length-1){prIdx++;renderPresent();}};
+el('prClose').onclick=closePresent;el('presentBtn').onclick=openPresent;
+document.addEventListener('keydown',e=>{
+  if(present.classList.contains('on')){if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();if(prIdx<prList.length-1){prIdx++;renderPresent();}}else if(e.key==='ArrowLeft'){if(prIdx>0){prIdx--;renderPresent();}}else if(e.key==='Escape')closePresent();return;}
+  if(overlay.classList.contains('on')){const top=modalStack[modalStack.length-1];if(e.key==='Escape')closeAll();else if(e.key==='Backspace'){e.preventDefault();back();}else if(top&&top.kind==='topic'&&e.key==='ArrowRight')navTopic(1);else if(top&&top.kind==='topic'&&e.key==='ArrowLeft')navTopic(-1);}
+});
+
+el('tabs').querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{el('tabs').querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');view=t.dataset.v;renderCurrent();}));
+function chipRow(container,defs,cls,cb){el(container).innerHTML=defs.map(([k,l],i)=>`<button class="chip ${cls} ${i===0?'on':''}" data-k="${k}">${l}</button>`).join('');el(container).querySelectorAll('.chip').forEach(ch=>ch.addEventListener('click',()=>{el(container).querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));ch.classList.add('on');cb(ch.dataset.k);}));}
+chipRow('artChips',[["all","Alle Arten"],...Object.entries(ARTEN)],"art",k=>{activeArt=k;renderCurrent();});
+chipRow('statusChips',[["all","Alle"],...Object.entries(STATUS).map(([k,v])=>[k,v.label])],"",k=>{activeStatus=k;renderCurrent();});
+chipRow('domChips',[["all","Alle Bereiche"],...DOMS],"dom",k=>{activeDom=k;renderCurrent();});
+chipRow('lexChips',[["all","Alle"],["kfm","Kaufmännisch (wirtschaftlich)"],["tech","Regelung & Steuerung (technisch)"]],"lex",k=>{activeLkat=k;renderCurrent();});
+el('zpAchse').onclick=()=>{zpMode="achse";el('zpAchse').classList.add('on');el('zpListe').classList.remove('on');renderZeitplan();};
+el('zpListe').onclick=()=>{zpMode="liste";el('zpListe').classList.add('on');el('zpAchse').classList.remove('on');renderZeitplan();};
+el('mByDom').onclick=()=>{matrixMode="dom";el('mByDom').classList.add('on');el('mBySeg').classList.remove('on');renderMatrix();};
+el('mBySeg').onclick=()=>{matrixMode="seg";el('mBySeg').classList.add('on');el('mByDom').classList.remove('on');renderMatrix();};
+el('search').addEventListener('input',e=>{query=e.target.value;renderCurrent();});
+el('legend').innerHTML=Object.values(STATUS).map(s=>`<span><i style="background:${s.color}"></i>${s.label}</span>`).join('');
+el('zpLegend').innerHTML=`<span><i style="background:#B9BFC9;border-radius:50%"></i>erledigt</span><span><i class="dotnow"></i>aktueller Stand</span><span><i class="ring"></i>geplant</span><span><i class="dotg"></i>Inkrafttreten / Stichtag</span><span><i style="background:var(--magenta);width:2px;height:12px;border-radius:0"></i>heute</span>`;
+el('fristen').innerHTML=fristen.map(f=>`<div class="frist" style="--c:${f.c}"><div class="dt">${f.dt}</div><div class="lb">${f.lb}</div></div>`).join('');
+
+function toDate(s){const m=s.match(/(\d{2})\.(\d{2})\.(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]):null;}
+function newestStand(){let best=null;items.forEach(it=>{const d=toDate(it.letzte);if(d&&(!best||d>best))best=d;});return best?best.toLocaleDateString('de-DE',{day:'2-digit',month:'long',year:'numeric'}):"–";}
+function setLoaded(){const n=new Date();el('loadedAt').textContent="geladen "+n.toLocaleDateString('de-DE')+", "+n.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
+el('standDate').textContent=DEMO?'Beispielstand (fix)':newestStand();setLoaded();
+let toastT;function toast(m){const t=el('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3600);}
+el('refreshBtn').addEventListener('click',()=>{setLoaded();toast("Ansicht aktualisiert. Inhaltspflege erfolgt derzeit manuell durch enerGUIDE.");});
+el('foot').innerHTML=`Energiepolitik-Radar · eigenständige Datei mit Beispieldaten (illustrativ). Quellen ausschließlich amtlich: gesetze-im-internet.de · bundesnetzagentur.de · dip.bundestag.de · curia.europa.eu · bundesgerichtshof.de · eur-lex.europa.eu. Verbindlich ist stets die verlinkte Originalquelle.`;
+renderCurrent();
+</script>
+</body>
+</html>
