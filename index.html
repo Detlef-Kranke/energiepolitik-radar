@@ -99,6 +99,7 @@
   .t-foot{margin-top:13px;font-size:12.5px;color:var(--teal);font-weight:700;display:flex;align-items:center;gap:6px}
   .t-foot svg{width:14px;height:14px}
   .empty{text-align:center;padding:70px 20px;color:var(--ink-faint)}
+  .eg-tag{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;font-weight:800;letter-spacing:.03em;color:var(--magenta);background:#FCEDF4;border:1px solid #F5CFE1;padding:2px 8px;border-radius:999px;vertical-align:middle;text-transform:none}
   .tile.locked{cursor:default}
   .tile.locked .lockwrap{filter:blur(5px);opacity:.5;pointer-events:none;user-select:none}
   .lockbadge{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;z-index:5;text-align:center;padding:16px}
@@ -526,7 +527,7 @@ function tileHTML(it){
   return `<article class="tile${locked?' locked':''}" style="--c:${c}" ${locked?'':'tabindex="0"'} data-id="${it.id}">${locked?LOCK_BADGE:''}<div class="lockwrap">
     <div class="t-top"><div><div class="t-kuerzel">${it.kuerzel}</div><div class="t-title">${it.title}</div><div class="t-behoerde">${it.behoerde}</div></div><div class="badge" style="--c:${stc}">${STATUS[it.status].label}</div></div>
     <div class="pipe" style="--c:${stc}"><div class="pipe-track">${segs}</div><div class="pipe-lab"><span>${it.art==='urteil'?'Verfahren':(it.art==='festlegung'?'Festlegung':'Verfahren')}</span><b>${fmtStages(it.stages[it.cur])}</b></div></div>
-    <div class="t-richtung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>${it.richtung}</span></div>
+    <div class="t-richtung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span><span class="eg-tag">Einschätzung enerGUIDE</span> ${it.richtung}</span></div>
     <div class="t-euro"><b>€</b><span>${it.wirtschaft}</span></div>
     ${spotlight}
     <div class="t-neu">${it.neu}</div>
@@ -665,8 +666,8 @@ function renderTopicModal(id){
   modal.innerHTML=navBar({backLabel:deeper?'Zurück':'Zur Übersicht',showNav:!deeper&&inList,counter:`${pos+1} / ${list.length}`,prevDis:pos<=0,nextDis:pos>=list.length-1})+
     `<div class="m-head"><div class="m-kuerzel">${it.kuerzel}</div><div class="m-title">${it.title}</div><div class="m-behoerde">${it.behoerde}</div><div class="m-badge" style="background:${stc}">${it.statusText}</div></div>
     <div class="m-body">
-      <h3>Richtung / Absicht</h3><div class="m-richtung">${it.richtung}</div>
-      <h3>Wirtschaftliche Kernaussage</h3><div class="m-euro">${it.wirtschaft}</div>
+      <h3>Richtung / Absicht <span class="eg-tag">Einordnung enerGUIDE</span></h3><div class="m-richtung">${it.richtung}</div>
+      <h3>Wirtschaftliche Kernaussage <span class="eg-tag">Einordnung enerGUIDE</span></h3><div class="m-euro">${it.wirtschaft}</div>
       <h3>Was ist neu / was passiert gerade</h3><p>${it.neu}</p>
       <h3>${it.art==='urteil'?'Verfahrensstand':'Verfahrensstand'}</h3><div class="m-pipe-full">${stages}</div>
       <h3>Zeitplan / Chronik</h3><div class="chronik">${chronik}</div>
@@ -692,7 +693,7 @@ function renderParaModal(pid){
       <h3>Kurz erklärt</h3><p>${l.er}</p>
       <h3>Für wen wichtig</h3><p>${l.fuerWen}</p>
       <h3>Was ändert sich / worauf achten</h3><p>${l.aendert}</p>
-      <h3>Wirtschaftliche Auswirkung</h3><div class="m-euro">${l.wirtschaft}</div>
+      <h3>Wirtschaftliche Auswirkung <span class="eg-tag">Einordnung enerGUIDE</span></h3><div class="m-euro">${l.wirtschaft}</div>
       <h3>Betrifft</h3><div class="t-tags">${l.bt.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
       <h3>Vorkommen in diesen Vorhaben / Urteilen</h3><div class="relprojs">${relHTML}</div>
       <div class="m-note">Zusammenfassung für die schnelle Beratungs-Orientierung (illustrativ). Bewusst ohne Gesetzestext-Verlinkung; Zahlenangaben sind Richtwerte und projektabhängig zu prüfen.</div>
@@ -708,7 +709,7 @@ function renderPresent(){
   const it=prList[prIdx],c=KAT_COLOR[it.kat],stc=STATUS[it.status].color;
   const ausw=DOMS.map(d=>`<div class="pr-row"><span class="lab">${d[1]}</span><span class="val">${it.auswirkungen[d[0]]}</span></div>`).join('');
   const fin=SEGS.map(s=>`<div class="pr-row"><span class="lab">${s[1]}</span><span class="val">${it.finanzen[s[0]]}</span></div>`).join('');
-  el('prStage').innerHTML=`<div style="--c:${c}"><div class="pr-kuerzel" style="color:${c}">${it.kuerzel}</div><div class="pr-title">${it.title}</div><span class="pr-badge" style="background:${stc}">${it.statusText}</span><div class="pr-richtung">${it.richtung}</div><div class="pr-euro">€ &nbsp; ${it.wirtschaft}</div><div class="pr-cols"><div class="pr-col" style="--c:${c}"><h4>Was bedeutet das für …</h4>${ausw}</div><div class="pr-col" style="--c:${c}"><h4>Finanzielle Folgen</h4>${fin}</div></div><div style="margin-top:24px;font-family:var(--mono);font-size:13px;color:var(--ink-faint)">${it.art==='urteil'?'Wirkung':'Inkrafttreten'}: ${it.inkraft} · Nächster Schritt: ${it.meilenstein} · Quelle: ${it.quellen[0].label}</div></div>`;
+  el('prStage').innerHTML=`<div style="--c:${c}"><div class="pr-kuerzel" style="color:${c}">${it.kuerzel}</div><div class="pr-title">${it.title}</div><span class="pr-badge" style="background:${stc}">${it.statusText}</span><div class="eg-tag" style="margin-bottom:8px">Einordnung: enerGUIDE — keine amtliche Aussage</div><div class="pr-richtung">${it.richtung}</div><div class="pr-euro">€ &nbsp; ${it.wirtschaft}</div><div class="pr-cols"><div class="pr-col" style="--c:${c}"><h4>Was bedeutet das für …</h4>${ausw}</div><div class="pr-col" style="--c:${c}"><h4>Finanzielle Folgen</h4>${fin}</div></div><div style="margin-top:24px;font-family:var(--mono);font-size:13px;color:var(--ink-faint)">${it.art==='urteil'?'Wirkung':'Inkrafttreten'}: ${it.inkraft} · Nächster Schritt: ${it.meilenstein} · Quelle: ${it.quellen[0].label}</div></div>`;
   el('prCounter').textContent=`${prIdx+1} / ${prList.length}`;el('prPrev').disabled=prIdx===0;el('prNext').disabled=prIdx===prList.length-1;
   el('prDots').innerHTML=prList.map((_,i)=>`<span class="pr-dot ${i===prIdx?'on':''}" data-i="${i}"></span>`).join('');
   el('prDots').querySelectorAll('.pr-dot').forEach(d=>d.addEventListener('click',()=>{prIdx=+d.dataset.i;renderPresent();}));
@@ -743,7 +744,7 @@ function setLoaded(){const n=new Date();el('loadedAt').textContent="geladen "+n.
 el('standDate').textContent=DEMO?'Beispielstand (fix)':newestStand();setLoaded();
 let toastT;function toast(m){const t=el('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3600);}
 el('refreshBtn').addEventListener('click',()=>{setLoaded();toast("Ansicht aktualisiert. Inhaltspflege erfolgt derzeit manuell durch enerGUIDE.");});
-el('foot').innerHTML=`Energiepolitik-Radar · eigenständige Datei mit Beispieldaten (illustrativ). Quellen ausschließlich amtlich: gesetze-im-internet.de · bundesnetzagentur.de · dip.bundestag.de · curia.europa.eu · bundesgerichtshof.de · eur-lex.europa.eu. Verbindlich ist stets die verlinkte Originalquelle.`;
+el('foot').innerHTML=`Energiepolitik-Radar · eigenständige Datei mit Beispieldaten (illustrativ). Bewertungen (Richtung, wirtschaftliche Einordnung) sind fachliche Einschätzungen von enerGUIDE — keine amtlichen Aussagen; die zugrunde liegenden Fakten und Quellen sind amtlich. Quellen: gesetze-im-internet.de · bundesnetzagentur.de · dip.bundestag.de · curia.europa.eu · bundesgerichtshof.de · eur-lex.europa.eu. Verbindlich ist stets die verlinkte Originalquelle.`;
 renderCurrent();
 </script>
 </body>
